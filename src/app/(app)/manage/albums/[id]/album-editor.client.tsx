@@ -59,6 +59,13 @@ import { track as trackEvent } from "@/utils/umami";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 
+/**
+ * The cover types the server takes; it stores TIFF, HEIC/HEIF and SVG converted. The extensions are for browsers that
+ * know no HEIC type.
+ */
+const COVER_ACCEPT =
+  "image/jpeg,image/png,image/webp,image/gif,image/tiff,image/heic,image/heif,image/svg+xml,.tif,.tiff,.heic,.heif,.svg";
+
 export type EditorTrack = {
   id: string;
   discNumber: number;
@@ -525,7 +532,7 @@ export function AlbumEditor({
           <input
             ref={coverInput}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept={COVER_ACCEPT}
             className="hidden"
             name="cover"
             aria-label={t("uploadCover")}
@@ -555,7 +562,7 @@ export function AlbumEditor({
             <input
               ref={backCoverInput}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
+              accept={COVER_ACCEPT}
               className="hidden"
               name="back-cover"
               aria-label={t("uploadBackCover")}
