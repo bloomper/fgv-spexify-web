@@ -704,6 +704,14 @@
       "LISTENING_SYNC": {
         "title": "Copying ratings, likes and plays",
         "description": "Copies everyone's ratings, likes and plays from the music server, for average ratings and the top list. What is done in the web and the apps is included at once; this run fills in what is missing."
+      },
+      "SCORE_ALIGN": {
+        "title": "Score alignment",
+        "description": "Aligns recordings with their scores in Spexarkivet, so that the cursor follows the notes."
+      },
+      "RETENTION": {
+        "title": "Retention",
+        "description": "Deletes users not seen for 36 months, with their app passwords, ratings, playlists and plays."
       }
     }
   },
