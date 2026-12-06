@@ -60,6 +60,18 @@ describe("the media routes", () => {
     expect(response.status).toBe(200);
   });
 
+  it("asks for a raster cover only when the caller does", async () => {
+    await cover(new NextRequest("http://spexify.test/api/x?raster=true"), params("01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e"));
+    expect(apiFetch).toHaveBeenCalledWith(
+      "/api/albums/01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e/cover?raster=true",
+      expect.anything()
+    );
+
+    apiFetch.mockClear();
+    await cover(new NextRequest("http://spexify.test/api/x?raster=1"), params("01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e"));
+    expect(apiFetch).toHaveBeenCalledWith("/api/albums/01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e/cover", expect.anything());
+  });
+
   it("streams a spex poster from the server, sandboxed", async () => {
     const response = await poster(get(), params("01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e"));
 
