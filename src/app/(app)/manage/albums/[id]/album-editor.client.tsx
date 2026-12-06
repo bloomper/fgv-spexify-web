@@ -525,7 +525,7 @@ export function AlbumEditor({
           <input
             ref={coverInput}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             className="hidden"
             name="cover"
             aria-label={t("uploadCover")}
@@ -555,7 +555,7 @@ export function AlbumEditor({
             <input
               ref={backCoverInput}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,image/gif"
               className="hidden"
               name="back-cover"
               aria-label={t("uploadBackCover")}
