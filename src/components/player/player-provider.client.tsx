@@ -650,7 +650,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       title: current.title,
       artist: current.performers ?? "",
       album: current.albumTitle,
-      // A raster image: the browsers' media controls cannot show an SVG cover
+      // A raster image: the browsers' media controls cannot show an SVG cover or spex poster
       artwork: [{ src: `${window.location.origin}/api/cover/${current.albumId}?raster=true`, sizes: "600x600" }],
     });
     navigator.mediaSession.setActionHandler("play", toggle);
