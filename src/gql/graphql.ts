@@ -111,11 +111,13 @@ export type CreditKind =
  * were never used (UPLOAD_CLEANUP), measuring the loudness of tracks that have none yet, for ReplayGain
  * (LOUDNESS_SCAN), copying everyone's ratings, likes and plays from Navidrome, for averages and top lists
  * (LISTENING_SYNC), and aligning recordings with the MusicXML scores of their sheet music in Spexarkivet that have no
- * automatic map for that score and recording yet, so that the cursor follows the notes (SCORE_ALIGN).
+ * automatic map for that score and recording yet, so that the cursor follows the notes (SCORE_ALIGN), and deleting the
+ * users not seen for 36 months, with their data here and in Navidrome (RETENTION).
  */
 export type MaintenanceJob =
   | 'LISTENING_SYNC'
   | 'LOUDNESS_SCAN'
+  | 'RETENTION'
   | 'SCORE_ALIGN'
   | 'SPEX_REFRESH'
   | 'UPLOAD_CLEANUP';

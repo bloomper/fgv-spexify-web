@@ -704,6 +704,14 @@
       "LISTENING_SYNC": {
         "title": "Kopiering av betyg, gillningar och spelningar",
         "description": "Kopierar allas betyg, gillningar och spelningar från musikservern, för snittbetyg och topplistan. Det som görs i webben och apparna kommer med direkt; den här körningen fyller på det som saknas."
+      },
+      "SCORE_ALIGN": {
+        "title": "Synkning mot noter",
+        "description": "Kopplar inspelningar till noterna i Spexarkivet, så att markören följer noterna."
+      },
+      "RETENTION": {
+        "title": "Gallring",
+        "description": "Tar bort användare som inte varit inne på 36 månader, med deras appar, betyg, spellistor och spelningar."
       }
     }
   },
