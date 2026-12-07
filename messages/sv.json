@@ -231,6 +231,7 @@
     "manage": "Redigera",
     "manageAlbums": "Album",
     "manageCollections": "Samlingar",
+    "publish": "Publicera",
     "trash": "Papperskorgen",
     "auditLog": "Ändringslogg",
     "admin": "Administration",
@@ -574,7 +575,8 @@
     "uploadAudio": "Ladda upp ljud",
     "uploadBackCover": "Ladda upp baksida",
     "replaceBackCover": "Byt baksida",
-    "removeBackCover": "Ta bort baksidan"
+    "removeBackCover": "Ta bort baksidan",
+    "publishWaiting": "Publicera opublicerade ({count})"
   },
   "Trash": {
     "title": "Papperskorgen",
@@ -589,6 +591,29 @@
     "confirmDelete": "Radera {title} och dess filer för gott?",
     "emptyTrash": "Töm papperskorgen",
     "confirmEmpty": "Radera allt i papperskorgen och filerna för gott?"
+  },
+  "BulkPublish": {
+    "title": "Publicera",
+    "description": "Opublicerade album och låtar som väntar, till exempel efter en import: publicera några eller alla på en gång.",
+    "albums": "Album",
+    "tracks": "Låtar i publicerade album",
+    "tracksHint": "Låtar som lagts till i ett album som redan var publicerat väntar på att publiceras var för sig. Låtar i opublicerade album publiceras med albumet.",
+    "trackCount": "{count, plural, =1 {# låt} other {# låtar}}",
+    "none": "Inget att publicera.",
+    "selectAll": "Markera alla",
+    "select": "Markera {label}",
+    "publishSelected": "Publicera markerade ({count})",
+    "publishAll": "Publicera alla ({count})",
+    "confirmAlbums": "Publicera {count} album?",
+    "confirmAllAlbums": "Publicera alla {count, plural, =1 {# opublicerat album} other {# opublicerade album}}?",
+    "confirmTracks": "Publicera {count, plural, =1 {# låt} other {# låtar}}?",
+    "confirmAllTracks": "Publicera alla {count, plural, =1 {# väntande låt} other {# väntande låtar}}?",
+    "confirmText": "De syns för alla och i apparna inom någon minut. Vart och ett kan avpubliceras igen på albumets sida.",
+    "publish": "Publicera",
+    "published": "{count, plural, =1 {# publicerad} other {# publicerade}}",
+    "publishing": "Publicerar … {done} av {total} klara",
+    "noAudio": "Utan ljud",
+    "someNoAudio": "{missing} av {total} utan ljud"
   },
   "Audit": {
     "title": "Ändringslogg",

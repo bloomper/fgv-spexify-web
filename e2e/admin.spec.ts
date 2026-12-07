@@ -8,7 +8,7 @@ test.describe("Administration", () => {
   test("shows the music server and asks it to read the music folder again", async ({ page, mock }) => {
     await page.goto("/admin/library");
     await expect(page.getByText("Svarar", { exact: true })).toBeVisible();
-    await expect(page.getByText("2 publicerade av 3")).toBeVisible();
+    await expect(page.getByText("2 publicerade av 4")).toBeVisible();
 
     await page.getByRole("button", { name: "Läs in igen" }).click();
     await expect(page.getByText("Inläsningen startar inom tio sekunder")).toBeVisible();

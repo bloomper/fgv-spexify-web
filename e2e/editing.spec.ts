@@ -1,6 +1,6 @@
 import { uuidOf } from "./constants";
 import { type Page } from "@playwright/test";
-import { expect, hydrated, test } from "./fixtures";
+import { answerDialog, expect, hydrated, test } from "./fixtures";
 
 const FLAC = Buffer.concat([Buffer.from("fLaC"), Buffer.alloc(2048)]);
 
@@ -85,6 +85,37 @@ test.describe("Editing an album", () => {
     await loginAs("listener");
     await page.goto("/albums");
     await expect(page.getByRole("link", { name: /Opublicerat album/ })).toBeVisible();
+  });
+
+  test("publishes many albums and waiting tracks at once", async ({ page, mock }) => {
+    // A track that waits in a published album
+    await page.goto(`/manage/albums/${uuidOf(1)}`);
+    await page.getByRole("switch", { name: "Publicera Kärleksduetten" }).click();
+    await expect(page.getByRole("switch", { name: "Publicera Kärleksduetten" })).not.toBeChecked();
+
+    await page.goto("/manage/albums");
+    await page.getByRole("button", { name: "Publicera opublicerade (1)" }).click();
+    await expect(page.getByRole("heading", { name: "Publicera", level: 1 })).toBeVisible();
+
+    const albums = page.locator("section").filter({ has: page.getByRole("heading", { name: /^Album/ }) });
+
+    await expect(albums.getByText("1 av 2 utan ljud")).toBeVisible();
+    await albums.getByRole("checkbox", { name: "Markera Opublicerat album" }).click();
+    await albums.getByRole("button", { name: "Publicera markerade (1)" }).click();
+    await answerDialog(page, "Publicera");
+    await expect(page.getByText("1 publicerad")).toBeVisible();
+    await expect(page.getByRole("checkbox", { name: "Markera Opublicerat album" })).toHaveCount(0);
+
+    // Kärleksduetten, and the album's own unpublished track, which now waits in a published album
+    await page.getByRole("button", { name: "Publicera alla (2)" }).click();
+    await answerDialog(page, "Publicera");
+    await expect(page.getByText("Inget att publicera.")).toBeVisible();
+
+    const state = await mock.state();
+
+    expect(state.albums.find((album) => album.id === uuidOf(2))?.published).toBe(true);
+    expect(state.tracks.find((track) => track.id === uuidOf(12))?.listed).toBe(true);
+    expect(state.tracks.find((track) => track.id === uuidOf(21))?.listed).toBe(true);
   });
 
   test("saves the album's details", async ({ page }) => {

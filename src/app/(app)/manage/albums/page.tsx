@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Plus } from "lucide-react";
+import { Plus, Send } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@bloomper/fgv-web-ui/ui/table";
@@ -15,19 +15,32 @@ export default async function ManageAlbumsPage() {
     const t = await getTranslations("Manage");
     const locale = await getLocale();
     const data = await getAlbums({ includeUnpublished: true });
+    const unpublished = data?.albums.filter((album) => !album.published).length ?? 0;
 
     return (
       <Page variant="content">
         <PageHeader
           title={t("albums")}
           actions={
-            <Button
-              nativeButton={false}
-              render={<Link href="/manage/albums/new" />}
-            >
-              <Plus />
-              {t("newAlbum")}
-            </Button>
+            <>
+              {unpublished > 0 && (
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link href="/manage/publish" />}
+                >
+                  <Send />
+                  {t("publishWaiting", { count: unpublished })}
+                </Button>
+              )}
+              <Button
+                nativeButton={false}
+                render={<Link href="/manage/albums/new" />}
+              >
+                <Plus />
+                {t("newAlbum")}
+              </Button>
+            </>
           }
         />
         <div className="rounded-lg border">

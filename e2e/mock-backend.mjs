@@ -177,6 +177,16 @@ function resetState() {
         listed: false,
         navidromeId: null,
       }),
+      // Of the discography: its audio is not digitised yet
+      track(uuidOf(22), uuidOf(2), "Opublicerat album", 2, "Väntande låt", {
+        format: null,
+        fileSize: 0,
+        durationMs: 0,
+        bitrate: null,
+        listed: false,
+        navidromeId: null,
+        replayGain: null,
+      }),
     ],
     starred: [],
     // Navidrome id of a song or album -> how often the listener played it and when last
@@ -319,9 +329,15 @@ const relist = () =>
   state.tracks.forEach((t) => {
     const album = state.albums.find((candidate) => candidate.id === t.albumId);
 
-    t.listed = Boolean(t.published && !t.trashedAt && album?.published && !album?.trashedAt);
+    // As on the server: a track of the discography without audio is never listed
+    t.listed = Boolean(t.format && t.published && !t.trashedAt && album?.published && !album?.trashedAt);
     t.navidromeId = t.listed ? `nd-${t.id}` : null;
   });
+const waitsInPublishedAlbum = (t) => {
+  const album = state.albums.find((candidate) => candidate.id === t.albumId);
+
+  return Boolean(album?.published && !album.trashedAt);
+};
 const renumber = (albumId) =>
   state.tracks
     .filter((t) => t.albumId === albumId && !t.trashedAt)
@@ -748,6 +764,42 @@ const resolvers = {
     trackById(id).published = published;
     relist();
     return { trackPublish: { id, published } };
+  },
+  Unpublished: (persona) => {
+    requireEditor(persona);
+    return {
+      albums: visibleAlbums(persona).map((album) => ({
+        ...withCounts(persona, album),
+        tracks: tracksOf(persona, album.id).map((t) => ({ id: t.id, hasAudio: t.format != null })),
+      })),
+      unpublishedTracks: state.tracks
+        .filter((t) => !t.published && !t.trashedAt && waitsInPublishedAlbum(t))
+        .map((t) => ({ ...t, side: null, hasAudio: t.format != null })),
+    };
+  },
+  AlbumsPublish: (persona, { ids }) => {
+    requireEditor(persona);
+
+    const albums = state.albums.filter((album) => !album.published && !album.trashedAt && (!ids || ids.includes(album.id)));
+
+    albums.forEach((album) => {
+      album.published = true;
+      album.publishedAt ??= new Date().toISOString();
+      audit(persona, "PUBLISH", "ALBUM", album.id, `Publicerade albumet ${album.title}`);
+    });
+    relist();
+    return { albumsPublish: albums.length };
+  },
+  TracksPublish: (persona, { ids }) => {
+    requireEditor(persona);
+
+    const tracks = state.tracks.filter(
+      (t) => !t.published && !t.trashedAt && waitsInPublishedAlbum(t) && (!ids || ids.includes(t.id))
+    );
+
+    tracks.forEach((t) => (t.published = true));
+    relist();
+    return { tracksPublish: tracks.length };
   },
   TrackTrash: (persona, { id }) => {
     requireEditor(persona);
