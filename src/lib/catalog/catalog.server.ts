@@ -263,6 +263,20 @@ const TrackReplaceAudioMutation = graphql(`
 const TrackPublishMutation = graphql(`
     mutation TrackPublish($id: ID!, $published: Boolean!) { trackPublish(id: $id, published: $published) { id published } }
 `);
+const UnpublishedQuery = graphql(`
+    query Unpublished {
+        albums(filter: { includeUnpublished: true }) {
+            id title year published trackCount kind { ...KindFields } spex { id categoryName }
+        }
+        unpublishedTracks { id albumId albumTitle discNumber trackNumber side title hasAudio }
+    }
+`);
+const AlbumsPublishMutation = graphql(`
+    mutation AlbumsPublish($ids: [ID!]) { albumsPublish(ids: $ids) }
+`);
+const TracksPublishMutation = graphql(`
+    mutation TracksPublish($ids: [ID!]) { tracksPublish(ids: $ids) }
+`);
 const TrackTrashMutation = graphql(`
     mutation TrackTrash($id: ID!) { trackTrash(id: $id) { id } }
 `);
@@ -459,6 +473,22 @@ export const trackReplaceAudio = (id: string, uploadId: string) =>
     uploadId,
   });
 export const trackPublish = (id: string, published: boolean) => runMutation(TrackPublishMutation, { id, published });
+
+/**
+ * What waits to be published, e.g. after a migration: the unpublished albums outside the trash, and the unpublished
+ * tracks of published albums (tracks of unpublished albums are published with their album).
+ */
+export const getUnpublished = async () => {
+  const data = await runQuery(UnpublishedQuery, {});
+
+  return data ? { albums: data.albums.filter((album) => !album.published), tracks: data.unpublishedTracks } : null;
+};
+/** Publishes the albums given, or with null every unpublished one; how many were published. */
+export const albumsPublish = async (ids: string[] | null) =>
+  (await runMutation(AlbumsPublishMutation, { ids }))?.albumsPublish ?? 0;
+/** Publishes the tracks given, or with null every one that waits in a published album; how many were published. */
+export const tracksPublish = async (ids: string[] | null) =>
+  (await runMutation(TracksPublishMutation, { ids }))?.tracksPublish ?? 0;
 export const trackTrash = (id: string) => runMutation(TrackTrashMutation, { id });
 export const trackRestore = (id: string) => runMutation(TrackRestoreMutation, { id });
 export const trackDelete = (id: string) => runMutation(TrackDeleteMutation, { id });

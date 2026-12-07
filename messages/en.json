@@ -231,6 +231,7 @@
     "manage": "Edit",
     "manageAlbums": "Albums",
     "manageCollections": "Collections",
+    "publish": "Publish",
     "trash": "Trash",
     "auditLog": "Change log",
     "admin": "Administration",
@@ -574,7 +575,8 @@
     "uploadAudio": "Upload audio",
     "uploadBackCover": "Upload back cover",
     "replaceBackCover": "Replace back cover",
-    "removeBackCover": "Remove the back cover"
+    "removeBackCover": "Remove the back cover",
+    "publishWaiting": "Publish unpublished ({count})"
   },
   "Trash": {
     "title": "Trash",
@@ -589,6 +591,28 @@
     "confirmDelete": "Delete {title} and its files for good?",
     "emptyTrash": "Empty the trash",
     "confirmEmpty": "Delete everything in the trash and its files for good?"
+  },
+  "BulkPublish": {
+    "title": "Publish",
+    "description": "Unpublished albums and waiting tracks, e.g. after an import: publish some or all of them at once.",
+    "albums": "Albums",
+    "tracks": "Tracks in published albums",
+    "tracksHint": "Tracks added to an album that was already published wait to be published on their own. Tracks of unpublished albums are published with their album.",
+    "trackCount": "{count, plural, =1 {# track} other {# tracks}}",
+    "none": "Nothing to publish.",
+    "selectAll": "Select all",
+    "select": "Select {label}",
+    "publishSelected": "Publish selected ({count})",
+    "publishAll": "Publish all ({count})",
+    "confirmAlbums": "Publish {count, plural, =1 {# album} other {# albums}}?",
+    "confirmAllAlbums": "Publish all {count, plural, =1 {# unpublished album} other {# unpublished albums}}?",
+    "confirmTracks": "Publish {count, plural, =1 {# track} other {# tracks}}?",
+    "confirmAllTracks": "Publish all {count, plural, =1 {# waiting track} other {# waiting tracks}}?",
+    "confirmText": "Everyone sees them, also in the apps, within a minute or so. Each can be unpublished again on its album's page.",
+    "publish": "Publish",
+    "published": "{count} published",
+    "publishing": "Publishing … {done} of {total} done",
+    "noAudio": "No audio"
   },
   "Audit": {
     "title": "Change log",

@@ -20,6 +20,7 @@ const EDITING = [
   "/manage/albums",
   `/manage/albums/${uuidOf(1)}`,
   "/manage/trash",
+  "/manage/publish",
   "/manage/audit",
   "/admin/users",
   "/admin/library",

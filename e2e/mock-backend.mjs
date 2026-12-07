@@ -322,6 +322,11 @@ const relist = () =>
     t.listed = Boolean(t.published && !t.trashedAt && album?.published && !album?.trashedAt);
     t.navidromeId = t.listed ? `nd-${t.id}` : null;
   });
+const waitsInPublishedAlbum = (t) => {
+  const album = state.albums.find((candidate) => candidate.id === t.albumId);
+
+  return Boolean(album?.published && !album.trashedAt);
+};
 const renumber = (albumId) =>
   state.tracks
     .filter((t) => t.albumId === albumId && !t.trashedAt)
@@ -748,6 +753,39 @@ const resolvers = {
     trackById(id).published = published;
     relist();
     return { trackPublish: { id, published } };
+  },
+  Unpublished: (persona) => {
+    requireEditor(persona);
+    return {
+      albums: visibleAlbums(persona).map((album) => withCounts(persona, album)),
+      unpublishedTracks: state.tracks
+        .filter((t) => !t.published && !t.trashedAt && waitsInPublishedAlbum(t))
+        .map((t) => ({ ...t, side: null, hasAudio: t.format != null })),
+    };
+  },
+  AlbumsPublish: (persona, { ids }) => {
+    requireEditor(persona);
+
+    const albums = state.albums.filter((album) => !album.published && !album.trashedAt && (!ids || ids.includes(album.id)));
+
+    albums.forEach((album) => {
+      album.published = true;
+      album.publishedAt ??= new Date().toISOString();
+      audit(persona, "PUBLISH", "ALBUM", album.id, `Publicerade albumet ${album.title}`);
+    });
+    relist();
+    return { albumsPublish: albums.length };
+  },
+  TracksPublish: (persona, { ids }) => {
+    requireEditor(persona);
+
+    const tracks = state.tracks.filter(
+      (t) => !t.published && !t.trashedAt && waitsInPublishedAlbum(t) && (!ids || ids.includes(t.id))
+    );
+
+    tracks.forEach((t) => (t.published = true));
+    relist();
+    return { tracksPublish: tracks.length };
   },
   TrackTrash: (persona, { id }) => {
     requireEditor(persona);

@@ -71,6 +71,9 @@ type Documents = {
     "\n    mutation TrackUpdate($id: ID!, $input: TrackInput!) { trackUpdate(id: $id, input: $input) { id } }\n": typeof types.TrackUpdateDocument,
     "\n    mutation TrackReplaceAudio($id: ID!, $uploadId: String!) { trackReplaceAudio(id: $id, uploadId: $uploadId) { id } }\n": typeof types.TrackReplaceAudioDocument,
     "\n    mutation TrackPublish($id: ID!, $published: Boolean!) { trackPublish(id: $id, published: $published) { id published } }\n": typeof types.TrackPublishDocument,
+    "\n    query Unpublished {\n        albums(filter: { includeUnpublished: true }) {\n            id title year published trackCount kind { ...KindFields } spex { id categoryName }\n        }\n        unpublishedTracks { id albumId albumTitle discNumber trackNumber side title hasAudio }\n    }\n": typeof types.UnpublishedDocument,
+    "\n    mutation AlbumsPublish($ids: [ID!]) { albumsPublish(ids: $ids) }\n": typeof types.AlbumsPublishDocument,
+    "\n    mutation TracksPublish($ids: [ID!]) { tracksPublish(ids: $ids) }\n": typeof types.TracksPublishDocument,
     "\n    mutation TrackTrash($id: ID!) { trackTrash(id: $id) { id } }\n": typeof types.TrackTrashDocument,
     "\n    mutation TrackRestore($id: ID!) { trackRestore(id: $id) { id } }\n": typeof types.TrackRestoreDocument,
     "\n    mutation AlbumKindCreate($input: AlbumKindInput!) { albumKindCreate(input: $input) { id } }\n": typeof types.AlbumKindCreateDocument,
@@ -148,6 +151,9 @@ const documents: Documents = {
     "\n    mutation TrackUpdate($id: ID!, $input: TrackInput!) { trackUpdate(id: $id, input: $input) { id } }\n": types.TrackUpdateDocument,
     "\n    mutation TrackReplaceAudio($id: ID!, $uploadId: String!) { trackReplaceAudio(id: $id, uploadId: $uploadId) { id } }\n": types.TrackReplaceAudioDocument,
     "\n    mutation TrackPublish($id: ID!, $published: Boolean!) { trackPublish(id: $id, published: $published) { id published } }\n": types.TrackPublishDocument,
+    "\n    query Unpublished {\n        albums(filter: { includeUnpublished: true }) {\n            id title year published trackCount kind { ...KindFields } spex { id categoryName }\n        }\n        unpublishedTracks { id albumId albumTitle discNumber trackNumber side title hasAudio }\n    }\n": types.UnpublishedDocument,
+    "\n    mutation AlbumsPublish($ids: [ID!]) { albumsPublish(ids: $ids) }\n": types.AlbumsPublishDocument,
+    "\n    mutation TracksPublish($ids: [ID!]) { tracksPublish(ids: $ids) }\n": types.TracksPublishDocument,
     "\n    mutation TrackTrash($id: ID!) { trackTrash(id: $id) { id } }\n": types.TrackTrashDocument,
     "\n    mutation TrackRestore($id: ID!) { trackRestore(id: $id) { id } }\n": types.TrackRestoreDocument,
     "\n    mutation AlbumKindCreate($input: AlbumKindInput!) { albumKindCreate(input: $input) { id } }\n": types.AlbumKindCreateDocument,
@@ -410,6 +416,18 @@ export function graphql(source: "\n    mutation TrackReplaceAudio($id: ID!, $upl
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n    mutation TrackPublish($id: ID!, $published: Boolean!) { trackPublish(id: $id, published: $published) { id published } }\n"): (typeof documents)["\n    mutation TrackPublish($id: ID!, $published: Boolean!) { trackPublish(id: $id, published: $published) { id published } }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query Unpublished {\n        albums(filter: { includeUnpublished: true }) {\n            id title year published trackCount kind { ...KindFields } spex { id categoryName }\n        }\n        unpublishedTracks { id albumId albumTitle discNumber trackNumber side title hasAudio }\n    }\n"): (typeof documents)["\n    query Unpublished {\n        albums(filter: { includeUnpublished: true }) {\n            id title year published trackCount kind { ...KindFields } spex { id categoryName }\n        }\n        unpublishedTracks { id albumId albumTitle discNumber trackNumber side title hasAudio }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation AlbumsPublish($ids: [ID!]) { albumsPublish(ids: $ids) }\n"): (typeof documents)["\n    mutation AlbumsPublish($ids: [ID!]) { albumsPublish(ids: $ids) }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation TracksPublish($ids: [ID!]) { tracksPublish(ids: $ids) }\n"): (typeof documents)["\n    mutation TracksPublish($ids: [ID!]) { tracksPublish(ids: $ids) }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

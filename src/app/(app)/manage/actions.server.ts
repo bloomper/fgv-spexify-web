@@ -8,6 +8,7 @@ import {
   albumCreate,
   albumDelete,
   albumPublish,
+  albumsPublish,
   albumRestore,
   albumTrash,
   albumUpdate,
@@ -18,6 +19,7 @@ import {
   trackCreate,
   trackDelete,
   trackPublish,
+  tracksPublish,
   trackReplaceAudio,
   trackRestore,
   tracksReorder,
@@ -85,6 +87,36 @@ export async function publishAlbumAction(id: string, published: boolean): Promis
     await albumPublish(id, published);
     changed(id);
     return null;
+  });
+}
+
+/** Revalidates everything that bulk publishing may change: many albums at once. */
+function changedMany() {
+  revalidatePath("/manage/publish");
+  revalidatePath("/manage/albums", "layout");
+  revalidatePath("/albums", "layout");
+  revalidatePath("/");
+}
+
+/** EDITOR. Publishes the albums given, or with null every unpublished one; how many were published. */
+export async function publishAlbumsAction(ids: string[] | null): Promise<ActionResult<number>> {
+  (ids ?? []).forEach(requireId);
+  return editor(async () => {
+    const count = await albumsPublish(ids);
+
+    changedMany();
+    return count;
+  });
+}
+
+/** EDITOR. Publishes the tracks given, or with null every one that waits in a published album; how many were published. */
+export async function publishTracksAction(ids: string[] | null): Promise<ActionResult<number>> {
+  (ids ?? []).forEach(requireId);
+  return editor(async () => {
+    const count = await tracksPublish(ids);
+
+    changedMany();
+    return count;
   });
 }
 

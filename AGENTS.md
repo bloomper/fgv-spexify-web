@@ -158,8 +158,10 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - **The change log** (`ChangeLog` in `src/components/audit/change-log.tsx`) filters by kind, event, person (ADMIN),
   period and text through the address, links each change to its record, and `RecordHistory` shows an album's latest
   changes on its edit page. Record kinds and their pages are in `src/app/(app)/manage/audit/links.ts`.
-- **Editors** work under `/manage` (albums, the trash, the change log), **admins** under `/admin` (the music server,
-  users, settings). New albums start unpublished; publishing an album or a track puts it into Navidrome.
+- **Editors** work under `/manage` (albums, publishing, the trash, the change log), **admins** under `/admin` (the music
+  server, users, settings). New albums start unpublished; publishing an album or a track puts it into Navidrome.
+  `/manage/publish` (`BulkPublish`) publishes many at once after a migration: the unpublished albums and the tracks that
+  wait in published albums (`unpublishedTracks`), through `albumsPublish`/`tracksPublish` (null ids: all of them).
 - **Links to Spexflix** (`Track.videoLinks`) are shown only when `me.spexflixUser` and `SPEXFLIX_WEB_URL` are set.
 - **Sheet music** comes from Spexarkivet through the server (`Track.sheetMusic`, files at `/api/sheet-music/[trackId]/[fileId]`,
   which streams them from the server, as they are small and pdf.js and the score reader fetch them same-origin). Now

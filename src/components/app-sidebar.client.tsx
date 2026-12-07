@@ -84,6 +84,7 @@ export function AppSidebar({ roles, accountUrl, ...props }: AppSidebarProps) {
         items: [
           { title: t("Nav.manageAlbums"), url: "/manage/albums" },
           { title: t("Nav.manageCollections"), url: "/manage/collections" },
+          { title: t("Nav.publish"), url: "/manage/publish" },
           { title: t("Nav.trash"), url: "/manage/trash" },
           { title: t("Nav.auditLog"), url: "/manage/audit" },
         ],
