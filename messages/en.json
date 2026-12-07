@@ -612,7 +612,8 @@
     "publish": "Publish",
     "published": "{count} published",
     "publishing": "Publishing … {done} of {total} done",
-    "noAudio": "No audio"
+    "noAudio": "No audio",
+    "someNoAudio": "{missing} of {total} without audio"
   },
   "Audit": {
     "title": "Change log",

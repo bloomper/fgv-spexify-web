@@ -6,6 +6,13 @@ import { kindName } from "@/utils/format";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { BulkPublish } from "./bulk-publish.client";
 
+/** How many of the tracks wait for their audio, or null when none does. */
+const missingAudio = (tracks: { hasAudio: boolean }[]) => {
+  const missing = tracks.filter((track) => !track.hasAudio).length;
+
+  return missing > 0 ? { missing, total: tracks.length } : null;
+};
+
 /**
  * What waits to be published, e.g. after a migration: unpublished albums and the unpublished tracks of published
  * albums, to publish several or all at once.
@@ -29,13 +36,14 @@ export default async function BulkPublishPage() {
               .filter(Boolean)
               .join(" · "),
             badge: album.kind.isDefault ? null : kindName(album.kind, locale),
+            missingAudio: missingAudio(album.tracks),
           }))}
           tracks={(data?.tracks ?? []).map((track) => ({
             id: track.id,
             href: `/manage/albums/${track.albumId}`,
             label: `${track.side ?? ""}${track.trackNumber}. ${track.title}`,
             detail: track.albumTitle,
-            noAudio: !track.hasAudio,
+            missingAudio: missingAudio([track]),
           }))}
         />
       </Page>

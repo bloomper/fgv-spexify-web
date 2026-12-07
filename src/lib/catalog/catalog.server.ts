@@ -266,7 +266,7 @@ const TrackPublishMutation = graphql(`
 const UnpublishedQuery = graphql(`
     query Unpublished {
         albums(filter: { includeUnpublished: true }) {
-            id title year published trackCount kind { ...KindFields } spex { id categoryName }
+            id title year published trackCount kind { ...KindFields } spex { id categoryName } tracks { id hasAudio }
         }
         unpublishedTracks { id albumId albumTitle discNumber trackNumber side title hasAudio }
     }

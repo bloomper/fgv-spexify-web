@@ -18,11 +18,24 @@ vi.mock("next/link", () => ({
 
 const albums: PublishItem[] = [
   { id: "a1", href: "/manage/albums/a1", label: "Nobel", detail: "1975 · Chalmersspexet · 12 låtar" },
-  { id: "a2", href: "/manage/albums/a2", label: "Cleopatra", detail: "2024", badge: "Studio" },
-  { id: "a3", href: "/manage/albums/a3", label: "Napoleon", detail: "1985" },
+  {
+    id: "a2",
+    href: "/manage/albums/a2",
+    label: "Cleopatra",
+    detail: "2024",
+    badge: "Studio",
+    missingAudio: { missing: 2, total: 5 },
+  },
+  { id: "a3", href: "/manage/albums/a3", label: "Napoleon", detail: "1985", missingAudio: { missing: 3, total: 3 } },
 ];
 const tracks: PublishItem[] = [
-  { id: "t1", href: "/manage/albums/a9", label: "3. Finalen", detail: "Gustav Vasa", noAudio: true },
+  {
+    id: "t1",
+    href: "/manage/albums/a9",
+    label: "3. Finalen",
+    detail: "Gustav Vasa",
+    missingAudio: { missing: 1, total: 1 },
+  },
 ];
 
 const show = (withAlbums = albums, withTracks = tracks) =>
@@ -60,6 +73,16 @@ describe("BulkPublish", () => {
     expect(toast.success).toHaveBeenCalledWith('published:{"count":2}');
     expect(router.refresh).toHaveBeenCalled();
     expect(actions.publishTracksAction).not.toHaveBeenCalled();
+  });
+
+  it("tells which albums wait for some or all of their audio", () => {
+    show();
+
+    const rows = within(list("albums")).getAllByRole("listitem");
+
+    expect(within(rows[1]).queryByText(/noAudio/i)).not.toBeInTheDocument();
+    expect(within(rows[2]).getByText('someNoAudio:{"missing":2,"total":5}')).toBeInTheDocument();
+    expect(within(rows[3]).getByText("noAudio")).toBeInTheDocument();
   });
 
   it("selects every album at once", async () => {

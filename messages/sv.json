@@ -612,7 +612,8 @@
     "publish": "Publicera",
     "published": "{count, plural, =1 {# publicerad} other {# publicerade}}",
     "publishing": "Publicerar … {done} av {total} klara",
-    "noAudio": "Utan ljud"
+    "noAudio": "Utan ljud",
+    "someNoAudio": "{missing} av {total} utan ljud"
   },
   "Audit": {
     "title": "Ändringslogg",

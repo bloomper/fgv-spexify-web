@@ -20,7 +20,8 @@ export type PublishItem = {
   label: string;
   detail?: string | null;
   badge?: string | null;
-  noAudio?: boolean;
+  /** How many of its tracks (a track: itself) wait for their audio; null when none does. */
+  missingAudio?: { missing: number; total: number } | null;
 };
 
 /**
@@ -204,7 +205,13 @@ function PublishList({
               {item.label}
             </Link>
             {item.badge && <Badge variant="secondary">{item.badge}</Badge>}
-            {item.noAudio && <Badge variant="outline">{t("noAudio")}</Badge>}
+            {item.missingAudio && (
+              <Badge variant="outline">
+                {item.missingAudio.missing === item.missingAudio.total
+                  ? t("noAudio")
+                  : t("someNoAudio", item.missingAudio)}
+              </Badge>
+            )}
             {item.detail && <span className="text-muted-foreground text-xs">{item.detail}</span>}
           </li>
         ))}

@@ -99,6 +99,7 @@ test.describe("Editing an album", () => {
 
     const albums = page.locator("section").filter({ has: page.getByRole("heading", { name: /^Album/ }) });
 
+    await expect(albums.getByText("1 av 2 utan ljud")).toBeVisible();
     await albums.getByRole("checkbox", { name: "Markera Opublicerat album" }).click();
     await albums.getByRole("button", { name: "Publicera markerade (1)" }).click();
     await answerDialog(page, "Publicera");
