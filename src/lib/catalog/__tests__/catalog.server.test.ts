@@ -60,6 +60,8 @@ describe("the catalog client", () => {
     ["albumDelete", ["1"], { id: "1" }],
     ["albumCoverRemove", ["1"], { id: "1" }],
     ["tracksReorder", ["1", ["b", "a"]], { albumId: "1", trackIds: ["b", "a"] }],
+    ["albumsMerge", ["1", ["2", "3"]], { targetId: "1", sourceIds: ["2", "3"] }],
+    ["albumSplit", ["1", ["a", "b"], "Del 2", null], { id: "1", trackIds: ["a", "b"], title: "Del 2", kindId: null }],
     ["trackCreate", ["1", "up-1"], { albumId: "1", uploadId: "up-1" }],
     ["trackUpdate", ["2", { title: "T" }], { id: "2", input: { title: "T" } }],
     ["trackReplaceAudio", ["2", "up-2"], { id: "2", uploadId: "up-2" }],

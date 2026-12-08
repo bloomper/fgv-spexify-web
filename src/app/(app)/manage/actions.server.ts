@@ -23,6 +23,8 @@ import {
   trackReplaceAudio,
   trackRestore,
   tracksReorder,
+  albumsMerge,
+  albumSplit,
   trackTrash,
   trackSetNumber,
   trackUpdate,
@@ -175,6 +177,42 @@ export async function reorderAction(albumId: string, trackIds: string[]): Promis
     await tracksReorder(albumId, trackIds);
     changed(albumId);
     return null;
+  });
+}
+
+export type MergeResult = { moved: number; folded: number; trashed: number };
+
+/** Merges the other albums into this one: their tracks move here, and they go to the trash. */
+export async function mergeAlbumsAction(targetId: string, sourceIds: string[]): Promise<ActionResult<MergeResult | undefined>> {
+  requireId(targetId);
+  sourceIds.forEach(requireId);
+  return editor(async () => {
+    const result = await albumsMerge(targetId, sourceIds);
+
+    changed(targetId);
+    sourceIds.forEach(changed);
+    return result?.albumsMerge;
+  });
+}
+
+/** Moves the tracks into a new, unpublished album; returns its id. */
+export async function splitAlbumAction(
+  albumId: string,
+  trackIds: string[],
+  title: string,
+  kindId: string | null
+): Promise<ActionResult<string | undefined>> {
+  requireId(albumId);
+  trackIds.forEach(requireId);
+  if (kindId) {
+    requireId(kindId);
+  }
+  return editor(async () => {
+    const result = await albumSplit(albumId, trackIds, title.slice(0, 255), kindId);
+
+    changed(albumId);
+    changed(result?.albumSplit.id);
+    return result?.albumSplit.id;
   });
 }
 
