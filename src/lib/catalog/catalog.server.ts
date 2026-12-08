@@ -93,6 +93,14 @@ const SpexAlbumsQuery = graphql(`
     }
 `);
 
+const EditableSpexAlbumsQuery = graphql(`
+    query EditableSpexAlbums($filter: AlbumFilter) {
+        albums(filter: $filter) {
+            id title year kind { id nameSv nameEn } published trackCount
+        }
+    }
+`);
+
 const AlbumQuery = graphql(`
     query Album($id: ID!) {
         album(id: $id) {
@@ -227,6 +235,18 @@ const TracksByNavidromeIdsQuery = graphql(`
     }
 `);
 
+const AlbumsMergeMutation = graphql(`
+    mutation AlbumsMerge($targetId: ID!, $sourceIds: [ID!]!) {
+        albumsMerge(targetId: $targetId, sourceIds: $sourceIds) { album { id } moved folded trashed }
+    }
+`);
+
+const AlbumSplitMutation = graphql(`
+    mutation AlbumSplit($id: ID!, $trackIds: [ID!]!, $title: String!, $kindId: ID) {
+        albumSplit(id: $id, trackIds: $trackIds, title: $title, kindId: $kindId) { id }
+    }
+`);
+
 const AlbumCreateMutation = graphql(`
     mutation AlbumCreate($input: AlbumInput!) { albumCreate(input: $input) { id } }
 `);
@@ -353,6 +373,19 @@ export async function getAlbumsOfSpex(spexIds: string[]) {
   return [...albums.values()].sort((a, b) => (a.year ?? 0) - (b.year ?? 0) || a.title.localeCompare(b.title));
 }
 
+/**
+ * The albums, unpublished ones too, about the spex or its revivals, as candidates for a merge; the album itself is not one.
+ */
+export async function getMergeCandidates(albumId: string, spexIds: string[]) {
+  const lists = await Promise.all(
+    [...new Set(spexIds)].map((spexId) => runQuery(EditableSpexAlbumsQuery, { filter: { spexId, includeUnpublished: true } }))
+  );
+  const albums = new Map(lists.flatMap((list) => list?.albums ?? []).map((album) => [album.id, album]));
+
+  albums.delete(albumId);
+  return [...albums.values()].sort((a, b) => (a.year ?? 0) - (b.year ?? 0) || a.title.localeCompare(b.title));
+}
+
 export async function getAlbum(id: string) {
   return (await runQuery(AlbumQuery, { id }))?.album ?? null;
 }
@@ -437,6 +470,10 @@ export const albumTrash = (id: string) => runMutation(AlbumTrashMutation, { id }
 export const albumRestore = (id: string) => runMutation(AlbumRestoreMutation, { id });
 export const albumDelete = (id: string) => runMutation(AlbumDeleteMutation, { id });
 export const albumCoverRemove = (id: string) => runMutation(AlbumCoverRemoveMutation, { id });
+export const albumsMerge = (targetId: string, sourceIds: string[]) =>
+  runMutation(AlbumsMergeMutation, { targetId, sourceIds });
+export const albumSplit = (id: string, trackIds: string[], title: string, kindId: string | null) =>
+  runMutation(AlbumSplitMutation, { id, trackIds, title, kindId });
 export const tracksReorder = (albumId: string, trackIds: string[]) =>
   runMutation(TracksReorderMutation, {
     albumId,

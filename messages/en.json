@@ -576,7 +576,27 @@
     "uploadBackCover": "Upload back cover",
     "replaceBackCover": "Replace back cover",
     "removeBackCover": "Remove the back cover",
-    "publishWaiting": "Publish unpublished ({count})"
+    "publishWaiting": "Publish unpublished ({count})",
+    "restructure": {
+      "title": "Merge and split",
+      "text": "For what an import got wrong: a record and its recording as two albums, or a folder of takes that is really two albums.",
+      "split": "Split the album…",
+      "merge": "Merge other albums into this…",
+      "splitText": "The chosen tracks move (with their audio files) to a new, unpublished album about the same spex, numbered from 1. At least one track must stay.",
+      "splitTitle": "Title of the new album",
+      "splitTitleDefault": "{title} – part 2",
+      "splitKind": "Kind",
+      "splitTracks": "Tracks to move ({selected} of {total})",
+      "splitAll": "At least one track must stay in the album.",
+      "splitConfirm": "{count, plural, =0 {Split} one {Move # track} other {Move # tracks}}",
+      "splitDone": "{count, plural, one {# track was moved} other {# tracks were moved}} to the new album",
+      "mergeText": "The tracks of the chosen albums move here, after those already here. An entry without audio (e.g. from the record register) with the same number as a recording is folded into the recording, which takes its place. The other albums go to the trash and can be restored.",
+      "mergeSummary": "{count, plural, one {One album is} other {# albums are}} merged into this one.",
+      "mergeConfirm": "{count, plural, =0 {Merge} one {Merge one album} other {Merge # albums}}",
+      "mergeDone": "{moved, plural, one {# track moved} other {# tracks moved}}, {folded, plural, one {# entry folded into a recording} other {# entries folded into recordings}}, {trashed, plural, one {# album put in the trash} other {# albums put in the trash}}",
+      "trackCount": "{count, plural, one {# track} other {# tracks}}",
+      "unpublished": "Unpublished"
+    }
   },
   "Trash": {
     "title": "Trash",
