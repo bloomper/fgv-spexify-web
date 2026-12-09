@@ -271,6 +271,7 @@ const withCounts = (persona, album) => {
     ...album,
     kind: kindOf(album.kindId),
     trackCount: tracks.length,
+    audioTrackCount: tracks.filter((t) => t.format != null).length,
     durationMs: tracks.reduce((sum, t) => sum + t.durationMs, 0),
   };
 };
@@ -422,6 +423,28 @@ const resolvers = {
       albumCount: state.albums.filter((album) => album.kindId === kind.id).length,
     })),
   }),
+  // The album editor's merge dialog: the albums about a spex, or those matching a text, unpublished ones too
+  EditableAlbums: (persona, { filter }) => {
+    requireEditor(persona);
+
+    const q = filter?.q?.trim().toLowerCase();
+
+    return {
+      albums: visibleAlbums(persona)
+        .filter(
+          (album) =>
+            !filter?.spexId || album.spex.some((spex) => spex.id === filter.spexId || spex.parentId === filter.spexId)
+        )
+        .filter(
+          (album) =>
+            !q ||
+            [album.title, album.catalogueNumber, ...album.spex.map((spex) => spex.title)].some((text) =>
+              text?.toLowerCase().includes(q)
+            )
+        )
+        .map((album) => withCounts(persona, album)),
+    };
+  },
   SpexAlbums: (persona, { filter }) => ({
     albums: visibleAlbums(persona)
       .filter((album) => album.published)
