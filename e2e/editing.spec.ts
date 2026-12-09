@@ -118,6 +118,31 @@ test.describe("Editing an album", () => {
     expect(state.tracks.find((track) => track.id === uuidOf(21))?.listed).toBe(true);
   });
 
+  test("finds an album of another spex to merge by its title, and tells which have audio", async ({ page }) => {
+    // The unpublished album is about no spex, so no album is suggested, but any can be found
+    await page.goto(`/manage/albums/${uuidOf(2)}`);
+    await page.getByRole("button", { name: "Slå ihop med andra album…" }).click();
+
+    let dialog = page.getByRole("dialog");
+
+    await expect(dialog.getByText("Inga andra album handlar om samma spex.", { exact: false })).toBeVisible();
+    await dialog.getByLabel("Sök album").fill("nob");
+    await dialog.getByRole("checkbox", { name: /Nobel/ }).click();
+    await expect(dialog.getByRole("button", { name: "Slå ihop med ett album" })).toBeEnabled();
+    // A chosen album stays in the list when the search changes
+    await dialog.getByLabel("Sök album").fill("ingenting");
+    await expect(dialog.getByText("Inga album matchar.")).toBeVisible();
+    await expect(dialog.getByRole("checkbox", { name: /Nobel/ })).toBeChecked();
+
+    // An album with an entry not digitised yet says how many of its tracks have audio
+    await page.goto(`/manage/albums/${uuidOf(1)}`);
+    await page.getByRole("button", { name: "Slå ihop med andra album…" }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Sök album").fill("opublicerat");
+    await expect(dialog.getByText("1 av 2 med ljud", { exact: false })).toBeVisible();
+    await expect(dialog.getByText("Opublicerat", { exact: true })).toBeVisible();
+  });
+
   test("saves the album's details", async ({ page }) => {
     await page.goto(`/manage/albums/${uuidOf(1)}`);
     await page.getByLabel("Titel", { exact: true }).fill("Nobel – jubileumsinspelning");

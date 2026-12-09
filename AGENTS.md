@@ -162,6 +162,9 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   server, users, settings). New albums start unpublished; publishing an album or a track puts it into Navidrome.
   `/manage/publish` (`BulkPublish`) publishes many at once after a migration: the unpublished albums and the tracks that
   wait in published albums (`unpublishedTracks`), through `albumsPublish`/`tracksPublish` (null ids: all of them).
+  The album editor splits an album and merges others into it (`RestructureAlbum`): the merge dialog suggests the
+  albums about the same spex and searches any other by title, catalogue number or spex (`albums(filter: {q})`), with
+  each album's catalogue number and how many of its tracks have audio (`audioTrackCount`).
 - **Links to Spexflix** (`Track.videoLinks`) are shown only when `me.spexflixUser` and `SPEXFLIX_WEB_URL` are set.
 - **Sheet music** comes from Spexarkivet through the server (`Track.sheetMusic`, files at `/api/sheet-music/[trackId]/[fileId]`,
   which streams them from the server, as they are small and pdf.js and the score reader fetch them same-origin). Now

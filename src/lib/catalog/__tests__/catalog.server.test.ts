@@ -47,6 +47,15 @@ describe("the catalog client", () => {
     expect(await catalog.getTracksByNavidromeIds(["nd-2"])).toEqual([]);
   });
 
+  it("searches every album to merge with, unpublished ones too, but not the album itself", async () => {
+    runQuery.mockResolvedValueOnce({ albums: [{ id: "1" }, { id: "2" }] });
+    expect(await catalog.searchMergeCandidates("1", "CSCD")).toEqual([{ id: "2" }]);
+    expect(variables(runQuery)).toEqual({ filter: { q: "CSCD", includeUnpublished: true } });
+
+    runQuery.mockResolvedValueOnce(undefined);
+    expect(await catalog.searchMergeCandidates("1", "CSCD")).toEqual([]);
+  });
+
   it("returns the created album", async () => {
     runMutation.mockResolvedValueOnce({ albumCreate: { id: "9" } });
     expect(await catalog.albumCreate({ title: "Ny" } as never)).toEqual({ id: "9" });

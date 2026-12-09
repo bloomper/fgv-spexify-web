@@ -15,6 +15,7 @@ import {
   collectionCreate,
   collectionDelete,
   collectionUpdate,
+  searchMergeCandidates,
   searchSpex,
   trackCreate,
   trackDelete,
@@ -181,6 +182,12 @@ export async function reorderAction(albumId: string, trackIds: string[]): Promis
 }
 
 export type MergeResult = { moved: number; folded: number; trashed: number };
+
+/** Albums of any spex, or none, to merge into this one, by part of their title, catalogue number or spex. */
+export async function searchMergeCandidatesAction(albumId: string, q: string) {
+  requireId(albumId);
+  return editor(async () => searchMergeCandidates(albumId, q.trim().slice(0, 100)));
+}
 
 /** Merges the other albums into this one: their tracks move here, and they go to the trash. */
 export async function mergeAlbumsAction(targetId: string, sourceIds: string[]): Promise<ActionResult<MergeResult | undefined>> {

@@ -93,10 +93,10 @@ const SpexAlbumsQuery = graphql(`
     }
 `);
 
-const EditableSpexAlbumsQuery = graphql(`
-    query EditableSpexAlbums($filter: AlbumFilter) {
+const EditableAlbumsQuery = graphql(`
+    query EditableAlbums($filter: AlbumFilter) {
         albums(filter: $filter) {
-            id title year kind { id nameSv nameEn } published trackCount
+            id title year catalogueNumber kind { id nameSv nameEn } published trackCount audioTrackCount
         }
     }
 `);
@@ -376,14 +376,22 @@ export async function getAlbumsOfSpex(spexIds: string[]) {
 /**
  * The albums, unpublished ones too, about the spex or its revivals, as candidates for a merge; the album itself is not one.
  */
+/** The albums to suggest merging with this one: the others about one of its spex, oldest first. */
 export async function getMergeCandidates(albumId: string, spexIds: string[]) {
   const lists = await Promise.all(
-    [...new Set(spexIds)].map((spexId) => runQuery(EditableSpexAlbumsQuery, { filter: { spexId, includeUnpublished: true } }))
+    [...new Set(spexIds)].map((spexId) => runQuery(EditableAlbumsQuery, { filter: { spexId, includeUnpublished: true } }))
   );
   const albums = new Map(lists.flatMap((list) => list?.albums ?? []).map((album) => [album.id, album]));
 
   albums.delete(albumId);
   return [...albums.values()].sort((a, b) => (a.year ?? 0) - (b.year ?? 0) || a.title.localeCompare(b.title));
+}
+
+/** Any album but this one, published or not, whose title, catalogue number or spex matches, to merge with it. */
+export async function searchMergeCandidates(albumId: string, q: string) {
+  const albums = (await runQuery(EditableAlbumsQuery, { filter: { q, includeUnpublished: true } }))?.albums ?? [];
+
+  return albums.filter((album) => album.id !== albumId).slice(0, 50);
 }
 
 export async function getAlbum(id: string) {

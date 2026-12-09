@@ -590,12 +590,21 @@
       "splitAll": "Minst en låt måste vara kvar i albumet.",
       "splitConfirm": "{count, plural, =0 {Dela upp} one {Flytta # låt} other {Flytta # låtar}}",
       "splitDone": "{count, plural, one {# låt flyttades} other {# låtar flyttades}} till det nya albumet",
-      "mergeText": "Låtarna i de valda albumen flyttas hit, efter de som redan finns. En post utan ljud (t.ex. från skivregistret) som har samma nummer som en inspelning slås ihop med inspelningen, som tar dess plats. De andra albumen läggs i papperskorgen och kan återställas.",
+      "mergeText": "Låtarna i de valda albumen flyttas hit, efter de som redan finns. En post utan ljud (t.ex. från skivregistret) som har samma nummer som en inspelning slås ihop med inspelningen, som tar dess plats. Albumet får också de andra albumens spex. De andra albumen läggs i papperskorgen och kan återställas.",
       "mergeSummary": "{count, plural, one {Ett album} other {# album}} slås ihop med det här.",
       "mergeConfirm": "{count, plural, =0 {Slå ihop} one {Slå ihop med ett album} other {Slå ihop med # album}}",
       "mergeDone": "{moved, plural, one {# låt flyttades} other {# låtar flyttades}}, {folded, plural, one {# post slogs ihop med en inspelning} other {# poster slogs ihop med inspelningar}}, {trashed, plural, one {# album lades i papperskorgen} other {# album lades i papperskorgen}}",
       "trackCount": "{count, plural, one {# låt} other {# låtar}}",
-      "unpublished": "Opublicerat"
+      "unpublished": "Opublicerat",
+      "noAudio": "Utan ljud",
+      "someAudio": "{audio} av {count} med ljud",
+      "searchLabel": "Sök album",
+      "searchPlaceholder": "Titel, katalognummer eller spex",
+      "suggested": "Album om samma spex",
+      "noSuggestions": "Inga andra album handlar om samma spex. Sök efter album att slå ihop med, på titel, katalognummer eller spex.",
+      "results": "Sökträffar",
+      "noResults": "Inga album matchar.",
+      "searching": "Söker…"
     }
   },
   "Trash": {
