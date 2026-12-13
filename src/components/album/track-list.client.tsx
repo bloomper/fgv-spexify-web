@@ -94,6 +94,11 @@ type Props = {
   stats?: Record<string, React.ReactNode>;
   /** On a playlist's page: offers removing a track from it, by its position, and moving it. */
   playlistId?: string;
+  /**
+   * A track a link points to (`?track=` on an album's page, as Spexipedia links a number's recording): its row is
+   * scrolled to, marked and given focus, so Enter plays it. It does not start by itself.
+   */
+  focusTrackId?: string | null;
 };
 
 /**
@@ -178,6 +183,7 @@ export function TrackList({
   ranked,
   stats,
   playlistId,
+  focusTrackId,
 }: Props) {
   const t = useTranslations("Album");
   const locale = useLocale();
@@ -192,6 +198,19 @@ export function TrackList({
   const ratingOf = (track: TrackRow) => ratings[track.id] ?? track.rating ?? 0;
   const [, startTransition] = useTransition();
   const playable = tracks.filter((track) => !track.fileMissing);
+  const focused = focusTrackId && tracks.some((track) => track.id === focusTrackId) ? focusTrackId : null;
+  const focusedRow = React.useRef<HTMLLIElement>(null);
+
+  // Once, when the page opens: the row is brought into view and its play button focused
+  React.useEffect(() => {
+    const element = focusedRow.current;
+
+    if (!focused || !element) {
+      return;
+    }
+    element.scrollIntoView?.({ block: "center" });
+    element.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus({ preventScroll: true });
+  }, [focused]);
   const discs = new Set(tracks.map((track) => track.discNumber)).size > 1;
 
   // Plays this session reported count at once, until Navidrome's own numbers include them
@@ -339,8 +358,11 @@ export function TrackList({
               </li>
             )}
             <li
+              ref={track.id === focused ? focusedRow : undefined}
+              data-focused={track.id === focused || undefined}
               className={cn(
-                "group/track hover:bg-muted/50 flex items-center gap-2 px-2 py-2 sm:gap-3 sm:px-3",
+                "group/track hover:bg-muted/50 flex scroll-mt-20 items-center gap-2 px-2 py-2 sm:gap-3 sm:px-3",
+                track.id === focused && "ring-primary bg-primary/5 ring-2 ring-inset",
                 isCurrent && "bg-accent hover:bg-accent"
               )}
             >
