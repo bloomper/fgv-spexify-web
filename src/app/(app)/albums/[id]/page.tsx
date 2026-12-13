@@ -22,9 +22,18 @@ import { AlbumBackdrop } from "@/components/album/album-backdrop.client";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function AlbumPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AlbumPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ track?: string | string[] }>;
+}) {
   return withPolicyPage(Policies.app.requireAccess, async (authz) => {
     const { id } = await params;
+    // The track a link points to, e.g. a number's recording linked from Spexipedia
+    const { track } = await searchParams;
+    const focusTrackId = typeof track === "string" && ID.test(track) ? track : null;
 
     if (!ID.test(id)) {
       notFound();
@@ -182,6 +191,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
               starred={listening.starred}
               playlists={listening.playlists}
               spexflixUrl={me?.me.spexflixUser ? spexflixUrl() : null}
+              focusTrackId={focusTrackId}
             />
           ) : (
             <DataEmpty

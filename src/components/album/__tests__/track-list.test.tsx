@@ -87,6 +87,31 @@ describe("TrackList", () => {
     expect(screen.getByText("fileMissing")).toBeInTheDocument();
   });
 
+  it("brings the track a link points to into view and focuses its play button, without playing it", () => {
+    const scrollIntoView = vi.fn();
+
+    Element.prototype.scrollIntoView = scrollIntoView;
+    show([row("1"), row("2"), row("3")], { focusTrackId: "2" });
+
+    const rows = screen.getAllByRole("listitem");
+
+    expect(rows[1]).toHaveAttribute("data-focused", "true");
+    expect(rows[0]).not.toHaveAttribute("data-focused");
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: /play:.*Låt 2/ })).toHaveFocus();
+    expect(player.playQueue).not.toHaveBeenCalled();
+  });
+
+  it("ignores a linked track that is not on the album", () => {
+    const scrollIntoView = vi.fn();
+
+    Element.prototype.scrollIntoView = scrollIntoView;
+    show([row("1"), row("2")], { focusTrackId: "9" });
+
+    expect(screen.getAllByRole("listitem").some((item) => item.hasAttribute("data-focused"))).toBe(false);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
   it("pauses the track that is playing", async () => {
     player.current = { id: "1" };
     player.playing = true;
