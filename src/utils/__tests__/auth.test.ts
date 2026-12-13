@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { appendLogoutParams, extractRolesFromClaims, hasAccess, isAdmin, isEditor, normalizeTheme } from "@/utils/auth";
+import {
+  appendLogoutParams,
+  extractRolesFromClaims,
+  hasAccess,
+  isAdmin,
+  isEditor,
+  loginHref,
+  normalizeTheme,
+  returnPath,
+  silentLoginHref,
+} from "@/utils/auth";
 
 describe("extractRolesFromClaims", () => {
   it("reads the fgv-spexify client roles only", () => {
@@ -64,5 +74,36 @@ describe("appendLogoutParams", () => {
     expect(url.searchParams.get("post_logout_redirect_uri")).toBe("https://app.example");
     expect(url.searchParams.get("ui_locales")).toBe("en");
     expect(url.searchParams.get("theme")).toBeNull();
+  });
+});
+
+describe("coming back after logging in", () => {
+  it("keeps a path in this application with its query and fragment", () => {
+    expect(returnPath("/pages/42?tab=2#roles")).toBe("/pages/42?tab=2#roles");
+    expect(returnPath("/")).toBe("/");
+  });
+
+  it("never leads to another site or to the API", () => {
+    for (const value of [
+      null,
+      "",
+      "pages",
+      "//evil.example",
+      "/\\evil.example",
+      "/\t/evil.example",
+      "/\n/evil.example",
+      "https://evil.example/",
+      "/api/auth/login",
+    ]) {
+      expect(returnPath(value)).toBe("/");
+    }
+  });
+
+  it("builds the login addresses, leaving out the start page", () => {
+    expect(loginHref("/pages/42?tab=2")).toBe("/api/auth/login?returnTo=%2Fpages%2F42%3Ftab%3D2");
+    expect(loginHref("/")).toBe("/api/auth/login");
+    expect(loginHref(null)).toBe("/api/auth/login");
+    expect(silentLoginHref("/pages/42")).toBe("/api/auth/login?silent=1&returnTo=%2Fpages%2F42");
+    expect(silentLoginHref("//evil.example")).toBe("/api/auth/login?silent=1");
   });
 });
