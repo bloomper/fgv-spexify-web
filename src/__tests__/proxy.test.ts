@@ -86,4 +86,12 @@ describe("proxy", () => {
     );
     expect((await proxy(request("/api/anything"))).headers.get("Content-Security-Policy")).toBeNull();
   });
+
+  it("tells the layout which page was asked for, so that a login can come back to it", async () => {
+    const response = await proxy(
+      new NextRequest(new URL("http://localhost/pages/42?tab=2"), { headers: { "x-fgv-return-to": "//evil.example" } })
+    );
+
+    expect(response.headers.get("x-middleware-request-x-fgv-return-to")).toBe("/pages/42?tab=2");
+  });
 });
