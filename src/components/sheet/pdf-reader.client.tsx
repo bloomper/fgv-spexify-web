@@ -6,15 +6,24 @@ import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
 
+type PdfPage = {
+  getViewport: (options: { scale: number }) => { width: number; height: number };
+  render: (options: {
+    canvasContext: CanvasRenderingContext2D;
+    viewport: unknown;
+    canvas: HTMLCanvasElement;
+    transform?: number[];
+  }) => {
+    promise: Promise<void>;
+    cancel: () => void;
+  };
+  /** Lets go of the page's operators and decoded images; pdf.js waits for a drawing still under way. */
+  cleanup: () => boolean;
+};
+
 type PdfDocument = {
   numPages: number;
-  getPage: (n: number) => Promise<{
-    getViewport: (options: { scale: number }) => { width: number; height: number };
-    render: (options: { canvasContext: CanvasRenderingContext2D; viewport: unknown; canvas: HTMLCanvasElement }) => {
-      promise: Promise<void>;
-      cancel: () => void;
-    };
-  }>;
+  getPage: (n: number) => Promise<PdfPage>;
 };
 
 // The loading task, not the document, is what pdf.js destroys: it also destroys the document and stops its worker
@@ -31,6 +40,24 @@ function loadPdfJs() {
   return pdfjs;
 }
 
+/** The longest side a canvas may have in Chrome, Safari and Firefox. */
+const MAX_CANVAS_SIDE = 16_384;
+
+/**
+ * Canvas pixels per CSS pixel for a page of this size: the screen's density (at most 3), lowered so the canvas has at
+ * most pdf.js's own viewer's limit of pixels (16.7 million on a computer, 5.2 million on a phone or tablet, where
+ * Safari leaves a larger canvas blank or closes the tab). Past it the page is drawn at fewer pixels and stretched.
+ */
+export function outputRatio(
+  width: number,
+  height: number,
+  maxPixels = navigator.maxTouchPoints > 1 ? 5_242_880 : 2 ** 24
+): number {
+  const ratio = Math.min(window.devicePixelRatio || 1, 3);
+
+  return Math.min(ratio, Math.sqrt(maxPixels / (width * height)), MAX_CANVAS_SIDE / Math.max(width, height));
+}
+
 /**
  * Reads a PDF score page by page, drawn by pdf.js to fit the width, with zoom. Phones need this: Safari shows only the
  * first page of a PDF in a frame. Give it a key per file, so that a new file starts at its first page.
@@ -41,6 +68,7 @@ export function PdfReader({ url, title }: { url: string; title: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [pdf, setPdf] = useState<PdfDocument | null>(null);
   const [page, setPage] = useState(1);
+  const [shown, setShown] = useState<PdfPage | null>(null);
   const [zoom, setZoom] = useState(1);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [width, setWidth] = useState(0);
@@ -96,40 +124,57 @@ export function PdfReader({ url, title }: { url: string; title: string }) {
     return () => observer.disconnect();
   }, []);
 
+  // The page being read; the one left gives its operators and decoded images back, so that a long scanned score
+  // holds only one page at a time
   useEffect(() => {
-    if (!pdf || !canvas.current || !width) {
+    if (!pdf) {
       return;
     }
 
-    let task: { cancel: () => void } | null = null;
     let dead = false;
+    let loaded: PdfPage | null = null;
 
-    (async () => {
-      const current = await pdf.getPage(page);
-      const natural = current.getViewport({ scale: 1 });
-      const ratio = window.devicePixelRatio || 1;
-      const viewport = current.getViewport({ scale: (width / natural.width) * zoom * ratio });
-      const element = canvas.current;
-      const context = element?.getContext("2d");
-
-      if (dead || !element || !context) {
-        return;
-      }
-      element.width = viewport.width;
-      element.height = viewport.height;
-      element.style.width = `${viewport.width / ratio}px`;
-      element.style.height = `${viewport.height / ratio}px`;
-
-      const rendering = current.render({ canvasContext: context, viewport, canvas: element });
-
-      task = rendering;
-      await rendering.promise.catch(() => undefined);
-    })();
+    pdf.getPage(page).then(
+      (current) => {
+        if (!dead) {
+          loaded = current;
+          setShown(current);
+        }
+      },
+      () => undefined
+    );
     return () => {
       dead = true;
-      task?.cancel();
+      loaded?.cleanup();
     };
-  }, [pdf, page, zoom, width]);
+  }, [pdf, page]);
+
+  useEffect(() => {
+    const element = canvas.current;
+    const context = element?.getContext("2d");
+
+    if (!shown || !element || !context || !width) {
+      return;
+    }
+
+    const viewport = shown.getViewport({ scale: (width / shown.getViewport({ scale: 1 }).width) * zoom });
+    const ratio = outputRatio(viewport.width, viewport.height);
+
+    element.width = Math.max(1, Math.floor(viewport.width * ratio));
+    element.height = Math.max(1, Math.floor(viewport.height * ratio));
+    element.style.width = `${Math.floor(viewport.width)}px`;
+    element.style.height = `${Math.floor(viewport.height)}px`;
+
+    const rendering = shown.render({
+      canvasContext: context,
+      viewport,
+      canvas: element,
+      transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : undefined,
+    });
+
+    rendering.promise.catch(() => undefined);
+    return () => rendering.cancel();
+  }, [shown, zoom, width]);
 
   const pages = pdf?.numPages ?? 0;
 
