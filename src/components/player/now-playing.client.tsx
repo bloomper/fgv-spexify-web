@@ -28,6 +28,7 @@ import { QueueList } from "@/components/player/queue-list.client";
 import { SheetMusicPanel } from "@/components/sheet/sheet-music-panel.client";
 import { useTrackStudio } from "@/components/sheet/use-track-studio.client";
 import { useCycleRepeat } from "@/components/player/repeat.client";
+import { CreditName } from "@/components/credit-name";
 import { creditHref, splitCredits } from "@/lib/credits";
 import { kindName } from "@/utils/format";
 import { cn } from "@/utils/utils";
@@ -317,7 +318,7 @@ function AboutTrack({ track, onNavigate }: { track: PlayerTrack; onNavigate: () 
           onClick={onNavigate}
           className="hover:underline"
         >
-          {name}
+          <CreditName name={name} />
         </Link>
       </React.Fragment>
     ));
