@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCredits } from "@/lib/catalog/catalog.server";
+import { CreditName } from "@/components/credit-name";
 import { CREDIT_KINDS, creditHref } from "@/lib/credits";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
@@ -41,7 +42,9 @@ export default async function CreditKindPage({ params }: { params: Promise<{ kin
                   href={creditHref(kind, credit.name)}
                   className="hover:bg-accent flex items-baseline justify-between gap-3 rounded px-2 py-1.5"
                 >
-                  <span className="min-w-0 truncate">{credit.name}</span>
+                  <span className="min-w-0 truncate">
+                    <CreditName name={credit.name} />
+                  </span>
                   <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                     {t("tracks", { count: credit.trackCount })}
                   </span>

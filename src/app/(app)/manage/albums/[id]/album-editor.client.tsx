@@ -35,6 +35,7 @@ import {
   DropdownMenuTrigger,
 } from "@bloomper/fgv-web-ui/ui/dropdown-menu";
 import { CoverImage } from "@/components/album/cover-image.client";
+import { CreditName } from "@/components/credit-name";
 import type { PickedSpex } from "@/components/spex/spex-picker.client";
 import { AlbumForm, type KindOption } from "@/components/album/album-form.client";
 import { formatDuration } from "@/components/player/lyrics";
@@ -318,7 +319,7 @@ function TrackDialog({
                   <span className="text-muted-foreground">
                     {locale === "en" ? credit.kindNameEn : credit.kindNameSv}:
                   </span>{" "}
-                  {credit.name}
+                  <CreditName name={credit.name} />
                 </p>
               ))}
               {!track.melody && track.credits.length === 0 && (
