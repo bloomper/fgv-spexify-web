@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -43,7 +43,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center" }}>
             <button
               type="button"
-              onClick={() => reset()}
+              onClick={() => retry()}
               style={buttonStyle}
             >
               Try again
