@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { loadPlayQueueAction, savePlayQueueAction, scrobbleAction } from "@/components/player/actions.server";
+import type { CreditPerson } from "@/lib/credits";
 
 export type PlayerTrack = {
   id: string;
@@ -19,6 +20,8 @@ export type PlayerTrack = {
   melody?: string | null;
   lyricsAuthor?: string | null;
   arranger?: string | null;
+  /** Who the track credits, each linking to their page: spexare by id, others by name. */
+  people?: CreditPerson[];
   /** The number on its spex's page in Spexipedia. */
   spexipediaUrl?: string | null;
   numberTitle?: string | null;

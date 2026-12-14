@@ -67,16 +67,23 @@ export default async function CreditPage({ params }: { params: Promise<{ kind: s
 }
 
 /** The name as the tracks write it, which may differ in case from the address. */
-function creditName(rows: { performers?: string | null; melody?: string | null }[], name: string): string {
+function creditName(
+  rows: { melody?: string | null; people?: { name?: string | null; spexareId?: string | null }[] }[],
+  name: string
+): string {
   const lower = name.toLowerCase();
 
   for (const row of rows) {
-    for (const value of [row.performers, row.melody]) {
-      const found = value?.split(/\s*[,;/&()]\s*/).find((part) => part.trim().toLowerCase() === lower);
+    const names = [
+      ...(row.people ?? []).filter((person) => !person.spexareId).map((person) => person.name),
+      // The melody, and the original artist in its parentheses
+      ...(row.melody?.split(/\s*[,;/&()]\s*/) ?? []),
+      row.melody,
+    ];
+    const found = names.find((value) => value?.trim().toLowerCase() === lower);
 
-      if (found) {
-        return found.trim();
-      }
+    if (found) {
+      return found.trim();
     }
   }
   return name;

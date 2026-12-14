@@ -43,12 +43,50 @@ test.describe("Editing an album", () => {
     const dialog = page.getByRole("dialog", { name: "Redigera låten" });
 
     await dialog.getByLabel("Titel").fill("Uvertyr");
+    await dialog.getByRole("button", { name: "Ta bort Drottningen" }).click();
+    // A name typed and left is someone outside FGV, as written
     await dialog.getByLabel("Medverkande").fill("Hela ensemblen");
     await dialog.getByRole("button", { name: "Spara" }).click();
 
     await expect(dialog).toBeHidden();
     await expect(page.getByText("Uvertyr", { exact: true })).toBeVisible();
-    expect((await mock.state()).tracks.find((track) => track.id === uuidOf(11))?.title).toBe("Uvertyr");
+
+    const saved = (await mock.state()).tracks.find((track) => track.id === uuidOf(11));
+
+    expect(saved?.title).toBe("Uvertyr");
+    expect(saved?.performers).toBe("Kungen, Hela ensemblen");
+  });
+
+  test("credits a spexare from Spexregister, whom listeners find by the one name there", async ({
+    page,
+    mock,
+    loginAs,
+  }) => {
+    await page.goto(`/manage/albums/${uuidOf(1)}`);
+    await page.getByRole("button", { name: "Mer för Ouvertyr" }).click();
+    await page.getByRole("menuitem", { name: "Redigera" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Redigera låten" });
+
+    await dialog.getByLabel("Medverkande").fill("basen");
+    await dialog.getByRole("button", { name: "Bertil ”Basen” Basson" }).click();
+    await expect(dialog.getByLabel("Medverkande")).toHaveValue("");
+    await dialog.getByRole("button", { name: "Spara" }).click();
+    await expect(dialog).toBeHidden();
+    expect((await mock.state()).tracks.find((track) => track.id === uuidOf(11))?.people).toContainEqual({
+      kind: "PERFORMER",
+      spexareId: "0190a3c4-0000-7000-8000-0000000000a1",
+      name: "Bertil ”Basen” Basson",
+    });
+
+    await loginAs("listener");
+    await page.goto("/credits/performers");
+    await page.getByRole("link", { name: /Bertil.*Basen.*Basson/ }).click();
+    await expect(page).toHaveURL(/\/credits\/performers\/spexare\/0190a3c4-0000-7000-8000-0000000000a1$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Basen");
+    await expect(page.getByText("Ouvertyr").first()).toBeVisible();
+    // Spexregister's address is not configured in the e2e run, so nobody is offered a link there
+    await expect(page.getByRole("link", { name: "Visa i Spexregistret" })).toHaveCount(0);
   });
 
   test("reorders tracks", async ({ page, mock }) => {

@@ -34,6 +34,7 @@ type TrackLike = {
   melody?: string | null;
   lyricsAuthor?: string | null;
   arranger?: string | null;
+  people?: PlayerTrack["people"];
   spexipediaUrl?: string | null;
   numberTitle?: string | null;
   numberKind?: PlayerTrack["numberKind"];
@@ -54,6 +55,7 @@ function toPlayerTrack(track: TrackLike): PlayerTrack {
     melody: track.melody,
     lyricsAuthor: track.lyricsAuthor,
     arranger: track.arranger,
+    people: track.people,
     spexipediaUrl: track.spexipediaUrl,
     numberTitle: track.numberTitle,
     numberKind: track.numberKind,

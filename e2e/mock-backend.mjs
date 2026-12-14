@@ -61,6 +61,12 @@ const REVIVAL = {
   categoryName: "Chalmersspexet",
 };
 const SPEXREGISTER = [SPEX, REVIVAL];
+// Published spexare in Spexregister, for credits (fictitious), by the name as Spexipedia shows it
+const SPEXARE = [
+  { id: "0190a3c4-0000-7000-8000-0000000000a1", name: "Bertil ”Basen” Basson" },
+  { id: "0190a3c4-0000-7000-8000-0000000000a2", name: "Cecilia Ceder" },
+];
+const PEOPLE_FIELDS = { PERFORMER: ["performers", "performers"], LYRICS_AUTHOR: ["lyricsAuthors", "lyricsAuthor"], ARRANGER: ["arrangers", "arranger"] };
 
 function track(id, albumId, albumTitle, number, title, extra = {}) {
   return {
@@ -93,6 +99,17 @@ function track(id, albumId, albumTitle, number, title, extra = {}) {
     },
     ...extra,
   };
+}
+
+/** A track as the server gives it, with its people: here everyone outside FGV, from the joined names. */
+function withPeople(t) {
+  // Split here: the tracks are built while the module loads, before splitNames exists
+  const split = (value) => [...new Set((value ?? "").split(/\s*[,;/&]\s*/).map((name) => name.trim()).filter(Boolean))];
+
+  t.people = Object.entries(PEOPLE_FIELDS).flatMap(([kind, [, field]]) =>
+    split(t[field]).map((name) => ({ kind, spexareId: null, name }))
+  );
+  return t;
 }
 
 let state;
@@ -239,6 +256,7 @@ function resetState() {
     // Operation name -> classification of the error its next call answers with
     failNext: new Map(),
   };
+  state.tracks.forEach(withPeople);
 }
 
 resetState();
@@ -523,21 +541,45 @@ const resolvers = {
 
     state.tracks
       .filter((t) => t.listed)
-      .forEach((t) => creditNames(t, kind).forEach((name) => counts.set(name, (counts.get(name) ?? 0) + 1)));
+      .forEach((t) =>
+        creditEntries(t, kind).forEach((entry) => {
+          const key = entry.spexareId ?? `name:${entry.name}`;
+
+          counts.set(key, { ...entry, trackCount: (counts.get(key)?.trackCount ?? 0) + 1 });
+        })
+      );
     return {
-      credits: [...counts]
-        .sort(([a], [b]) => a.localeCompare(b, "sv"))
-        .map(([name, trackCount]) => ({
-          name,
-          trackCount,
-        })),
+      credits: [...counts.values()]
+        .sort((a, b) => a.name.localeCompare(b.name, "sv"))
+        .map(({ name, trackCount, spexareId }) => ({ name, trackCount, spexareId: spexareId ?? null })),
     };
   },
-  CreditTracks: (persona, { kind, name }) => ({
+  CreditTracks: (persona, { kind, name, spexareId }) => ({
     creditTracks: state.tracks.filter(
-      (t) => t.listed && creditNames(t, kind).some((candidate) => candidate.toLowerCase() === name.toLowerCase())
+      (t) =>
+        t.listed &&
+        creditEntries(t, kind).some((entry) =>
+          spexareId
+            ? entry.spexareId === spexareId
+            : !entry.spexareId && entry.name.toLowerCase() === (name ?? "").toLowerCase()
+        )
     ),
   }),
+  CreditSpexare: (persona, { id }) => {
+    const name = spexareName(id);
+
+    return { creditSpexare: name ? { id, name } : null };
+  },
+  SpexareSearch: (persona, { q }) => {
+    requireEditor(persona);
+    const words = q.toLowerCase().split(/\s+/).filter((word) => word.length >= 2);
+
+    return {
+      spexareSearch: state.spexregisterUp
+        ? SPEXARE.filter((spexare) => words.length && words.every((word) => spexare.name.toLowerCase().includes(word)))
+        : [],
+    };
+  },
   Radio: (persona, { trackId, albumId, limit }) => {
     const listed = state.tracks.filter((t) => t.listed);
     const seed = listed.filter((t) => t.id === trackId);
@@ -764,7 +806,7 @@ const resolvers = {
       { performers: null, melody: null, lyrics: null, lyricsSynced: false, fileSize: upload.length, published: true }
     );
 
-    state.tracks.push(created);
+    state.tracks.push(withPeople(created));
     relist();
     audit(persona, "CREATE", "TRACK", created.id, `Laddade upp ${created.title} till ${album.title}`);
     return { trackCreate: { id: created.id, title: created.title } };
@@ -773,8 +815,10 @@ const resolvers = {
     requireEditor(persona);
 
     const found = trackById(id);
+    const { performers, lyricsAuthors, arrangers, ...fields } = input;
 
-    Object.assign(found, input);
+    Object.assign(found, fields);
+    setPeople(found, { PERFORMER: performers, LYRICS_AUTHOR: lyricsAuthors, ARRANGER: arrangers });
     audit(persona, "UPDATE", "TRACK", id, `Ändrade ${found.title}`);
     return { trackUpdate: { id } };
   },
@@ -1056,6 +1100,51 @@ const splitNames = (value) =>
         ),
       ]
     : [];
+
+/** A spexare's name is Spexregister's, unknown while it is down. */
+const spexareName = (id) => (state.spexregisterUp ? (SPEXARE.find((spexare) => spexare.id === id)?.name ?? null) : null);
+
+/**
+ * Replaces the track's people of each kind given, as the server does: spexare by id, others by name, and the joined
+ * names (performers, lyricsAuthor, arranger) beside them.
+ */
+function setPeople(track, byKind) {
+  const people = track.people ?? Object.keys(PEOPLE_FIELDS).flatMap((kind) => creditEntries(track, kind).map((entry) => ({ kind, ...entry })));
+
+  for (const [kind, inputs] of Object.entries(byKind)) {
+    if (!inputs) {
+      continue;
+    }
+    const given = inputs
+      .filter((input) => input.spexareId || input.name?.trim())
+      .map((input) =>
+        input.spexareId
+          ? { kind, spexareId: input.spexareId, name: spexareName(input.spexareId) }
+          : { kind, spexareId: null, name: input.name.trim() }
+      );
+
+    people.splice(0, people.length, ...people.filter((person) => person.kind !== kind), ...given);
+  }
+  track.people = ["PERFORMER", "LYRICS_AUTHOR", "ARRANGER"].flatMap((kind) => people.filter((person) => person.kind === kind));
+  for (const [kind, [, joined]] of Object.entries(PEOPLE_FIELDS)) {
+    track[joined] =
+      track.people
+        .filter((person) => person.kind === kind && person.name)
+        .map((person) => person.name)
+        .join(", ") || null;
+  }
+}
+
+/** Who and what a track is credited to with the kind, each `{ name, spexareId }`, spexare without a name left out. */
+function creditEntries(track, kind) {
+  if (track.people && PEOPLE_FIELDS[kind]) {
+    return track.people
+      .filter((person) => person.kind === kind)
+      .map((person) => ({ name: person.spexareId ? spexareName(person.spexareId) : person.name, spexareId: person.spexareId }))
+      .filter((entry) => entry.name);
+  }
+  return creditNames(track, kind).map((name) => ({ name, spexareId: null }));
+}
 
 function creditNames(track, kind) {
   switch (kind) {
@@ -1611,7 +1700,7 @@ async function handle(req, res, chunks) {
           playQueue: state.playQueue,
           kinds: state.kinds,
           playlists: state.playlists,
-          tracks: state.tracks.map(({ id, albumId, title, trackNumber, published, listed, trashedAt }) => ({
+          tracks: state.tracks.map(({ id, albumId, title, trackNumber, published, listed, trashedAt, performers, people }) => ({
             id,
             albumId,
             title,
@@ -1619,6 +1708,8 @@ async function handle(req, res, chunks) {
             published,
             listed,
             trashedAt,
+            performers,
+            people,
           })),
           albums: state.albums.map(({ id, title, published, hasCover, trashedAt }) => ({
             id,

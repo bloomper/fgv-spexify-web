@@ -96,7 +96,12 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   rows and `stats` (by track id) shows what a top list ranks by. A track's "…" menu lists five playlists, most
   recently changed first, and offers the rest through `useDialogs().choose`, which can be searched.
 - **Credits** (`/credits/[kind]/[name]`) list the tracks of a performer, melody, original artist (the parentheses after
-  the melody), lyricist or arranger; `splitCredits` splits names the way the server does.
+  the melody), lyricist or arranger. A track's `people` are its performers, lyrics authors and arrangers: spexare by
+  id, shown by Spexregister's name (`CreditName`), others by name; `personHref` leads to
+  `/credits/[kind]/spexare/[id]` or `/credits/[kind]/[name]`. A spexare's page links to them in Spexregister for users
+  the switcher offers Spexregister (`spexregisterSpexareUrl`). Editors pick people with `PeoplePicker`
+  (`searchSpexareAction`); a name typed and left is added as written. `splitCredits` remains for the joined names of a
+  track that comes without people. In the mock backend Spexregister has Bertil ”Basen” Basson and Cecilia Ceder.
 - **Covers** come from `/api/cover/[id]` (the album's cover, else the spex poster, else 404 and `CoverImage`'s
   placeholder). Never `next/image`, whose optimizer has no session.
 - **Downloads**: `/api/download/track/[id]` and `/api/download/album/[id]` (a zip streamed by the server).

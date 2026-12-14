@@ -48,7 +48,7 @@ const HomeQuery = graphql(`
         numberKinds {
             id nameSv nameEn trackCount
             tracks(limit: 16) {
-                id albumId albumTitle title performers melody lyricsAuthor arranger durationMs navidromeId lyrics
+                id albumId albumTitle title performers melody lyricsAuthor arranger people { kind name spexareId } durationMs navidromeId lyrics
                 lyricsSynced fileMissing spexipediaUrl numberTitle
                 replayGain { trackGain trackPeak albumGain albumPeak }
             }
@@ -63,7 +63,7 @@ const TopQuery = graphql(`
             spex { id title year revival parentId familyId categoryId categoryName }
         }
         topTracks(by: $by, filter: $filter, limit: $limit) {
-            id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger lyrics
+            id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger people { kind name spexareId } lyrics
             lyricsSynced durationMs listed navidromeId fileMissing hasAudio averageRating ratingCount likeCount totalPlays
             replayGain { trackGain trackPeak albumGain albumPeak }
         }
@@ -111,7 +111,7 @@ const AlbumQuery = graphql(`
             spex { id title year revival parentId familyId categoryId categoryName }
             collections { id title }
             tracks {
-                id albumId albumTitle discNumber trackNumber side title performers melody lyricsAuthor arranger lyrics
+                id albumId albumTitle discNumber trackNumber side title performers melody lyricsAuthor arranger people { kind name spexareId } lyrics
                 lyricsSynced format fileSize durationMs bitrate published listed trashedAt navidromeId fileMissing averageRating ratingCount
                 numberId numberTitle spexipediaUrl numberKind { id nameSv nameEn }
                 hasAudio creditsFromNumber credits { kindId kindNameSv kindNameEn name }
@@ -131,7 +131,7 @@ const SearchQuery = graphql(`
                 spex { id title year revival parentId familyId categoryId categoryName }
             }
             tracks {
-                id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger lyrics
+                id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger people { kind name spexareId } lyrics
                 lyricsSynced format fileSize durationMs bitrate published listed trashedAt navidromeId fileMissing hasAudio averageRating ratingCount
                 replayGain { trackGain trackPeak albumGain albumPeak }
             }
@@ -228,7 +228,7 @@ const TrackSetNumberMutation = graphql(`
 const TracksByNavidromeIdsQuery = graphql(`
     query TracksByNavidromeIds($ids: [String!]!) {
         tracksByNavidromeIds(ids: $ids) {
-            id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger lyrics
+            id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger people { kind name spexareId } lyrics
             lyricsSynced format fileSize durationMs bitrate published listed trashedAt navidromeId fileMissing hasAudio averageRating ratingCount
             replayGain { trackGain trackPeak albumGain albumPeak }
         }
@@ -317,14 +317,14 @@ const AlbumKindDeleteMutation = graphql(`
 `);
 const CreditsQuery = graphql(`
     query Credits($kind: CreditKind!) {
-        credits(kind: $kind) { name trackCount }
+        credits(kind: $kind) { name trackCount spexareId }
     }
 `);
 
 const CreditTracksQuery = graphql(`
-    query CreditTracks($kind: CreditKind!, $name: String!) {
-        creditTracks(kind: $kind, name: $name) {
-            id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger lyrics
+    query CreditTracks($kind: CreditKind!, $name: String, $spexareId: ID) {
+        creditTracks(kind: $kind, name: $name, spexareId: $spexareId) {
+            id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger people { kind name spexareId } lyrics
             lyricsSynced durationMs listed navidromeId fileMissing hasAudio averageRating ratingCount
             replayGain { trackGain trackPeak albumGain albumPeak }
         }
@@ -334,7 +334,7 @@ const CreditTracksQuery = graphql(`
 const RadioQuery = graphql(`
     query Radio($trackId: ID, $albumId: ID, $limit: Int) {
         radio(trackId: $trackId, albumId: $albumId, limit: $limit) {
-            id albumId albumTitle title performers melody lyricsAuthor arranger durationMs navidromeId lyrics lyricsSynced
+            id albumId albumTitle title performers melody lyricsAuthor arranger people { kind name spexareId } durationMs navidromeId lyrics lyricsSynced
             fileMissing spexipediaUrl numberTitle
             replayGain { trackGain trackPeak albumGain albumPeak }
         }
@@ -454,8 +454,35 @@ export async function getCredits(kind: CreditKind) {
   return (await runQuery(CreditsQuery, { kind }))?.credits ?? [];
 }
 
+/** The listed tracks credited with the kind to a name: a melody, an original artist or someone outside FGV. */
 export async function getCreditTracks(kind: CreditKind, name: string) {
   return (await runQuery(CreditTracksQuery, { kind, name }))?.creditTracks ?? [];
+}
+
+/** The listed tracks credited with the kind to a spexare. */
+export async function getSpexareCreditTracks(kind: CreditKind, spexareId: string) {
+  return (await runQuery(CreditTracksQuery, { kind, spexareId }))?.creditTracks ?? [];
+}
+
+const CreditSpexareQuery = graphql(`
+    query CreditSpexare($id: ID!) {
+        creditSpexare(id: $id) { id name }
+    }
+`);
+const SpexareSearchQuery = graphql(`
+    query SpexareSearch($q: String!) {
+        spexareSearch(q: $q) { id name }
+    }
+`);
+
+/** A published spexare by the name Spexregister has for them; null when it does not name them. */
+export async function getCreditSpexare(id: string) {
+  return (await runQuery(CreditSpexareQuery, { id }))?.creditSpexare ?? null;
+}
+
+/** EDITOR. Published spexare in Spexregister matching a name, for crediting them. */
+export async function spexareSearch(q: string) {
+  return (await runQuery(SpexareSearchQuery, { q }))?.spexareSearch ?? [];
 }
 
 export async function getRadio(seed: { trackId?: string; albumId?: string }, limit = 50) {

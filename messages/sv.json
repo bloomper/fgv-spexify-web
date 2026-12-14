@@ -606,7 +606,15 @@
       "results": "Sökträffar",
       "noResults": "Inga album matchar.",
       "searching": "Söker…"
-    }
+    },
+    "unnamedSpexare": "Okänd spexare",
+    "fromSpexregister": "Spexare i Spexregistret",
+    "unnamedSpexareHelp": "Spexaren är inte publicerad i Spexregistret, eller så kan Spexregistret inte nås just nu. Kopplingen sparas som den är.",
+    "removePerson": "Ta bort {name}",
+    "personSearch": "Sök spexare, eller skriv ett namn",
+    "addAsWritten": "Lägg till som skrivet",
+    "addAsWrittenHelp": "För den som inte finns i Spexregistret, t.ex. en gästartist eller en kör",
+    "searchingSpexregister": "Söker i Spexregistret…"
   },
   "Trash": {
     "title": "Papperskorgen",
@@ -854,7 +862,9 @@
       "original-artists": "Artisterna bakom originallåtarna, från parentesen efter melodin.",
       "lyrics-authors": "De som skrivit texterna.",
       "arrangers": "De som arrangerat musiken."
-    }
+    },
+    "unnamedSpexare": "Okänd spexare",
+    "inSpexregister": "Visa i Spexregistret"
   },
   "SpexPicker": {
     "spex": "Spex",

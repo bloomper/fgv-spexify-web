@@ -17,6 +17,7 @@ import {
   collectionUpdate,
   searchMergeCandidates,
   searchSpex,
+  spexareSearch,
   trackCreate,
   trackDelete,
   trackPublish,
@@ -64,6 +65,11 @@ const admin = <T>(work: () => Promise<T>) => withPolicyAction(Policies.admin.req
 
 export async function searchSpexAction(q: string) {
   return editor(async () => searchSpex(q.slice(0, 100)));
+}
+
+/** Published spexare in Spexregister matching what is typed, for crediting them on tracks. */
+export async function searchSpexareAction(q: string) {
+  return editor(async () => (q.trim().length < 2 ? [] : spexareSearch(q.trim().slice(0, 100))));
 }
 
 export async function createAlbumAction(input: AlbumInput): Promise<ActionResult<string | undefined>> {
