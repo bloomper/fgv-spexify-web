@@ -45,6 +45,7 @@ const row = (id: string, extra: Partial<TrackRow> = {}): TrackRow => ({
   discNumber: 1,
   trackNumber: Number(id),
   listed: true,
+  hasAudio: true,
   fileMissing: false,
   ...extra,
 });
@@ -137,6 +138,21 @@ describe("TrackList", () => {
 
     expect(screen.getByText("unpublished")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /star:/ })).toBeNull();
+  });
+
+  it("shows a published track without audio as without audio, not unpublished, and does not play it", async () => {
+    show([row("1", { navidromeId: null, listed: false, hasAudio: false, published: true }), row("2")]);
+
+    expect(screen.queryByText("unpublished")).toBeNull();
+    expect(screen.getByText("noAudio")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /play:.*Låt 1/ })).toBeDisabled();
+  });
+
+  it("marks a track without audio unpublished only when it is not published itself", () => {
+    show([row("1", { navidromeId: null, listed: false, hasAudio: false, published: false })]);
+
+    expect(screen.getByText("unpublished")).toBeInTheDocument();
+    expect(screen.getByText("noAudio")).toBeInTheDocument();
   });
 
   it("adds a track to a playlist or a new one from its menu", async () => {

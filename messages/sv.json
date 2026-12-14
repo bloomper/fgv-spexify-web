@@ -306,6 +306,7 @@
   "Album": {
     "revival": "Nyuppsättning",
     "unpublished": "Opublicerad",
+    "noAudio": "Utan ljud",
     "fileMissing": "Filen saknas",
     "tracks": "{count, plural, =1 {# låt} other {# låtar}}",
     "playAll": "Spela allt",
@@ -712,7 +713,10 @@
     "idle": "Klar",
     "lastScan": "Senaste inläsning",
     "tracks": "Låtar",
-    "trackCounts": "{listed} publicerade av {all}",
+    "trackCounts": "{listed} spelbara av {all}",
+    "withoutAudio": "{count} utan ljud",
+    "unpublished": "{count, plural, one {# opublicerad} other {# opublicerade}}",
+    "trashed": "{count} i papperskorgen",
     "error": "Fel",
     "rescan": "Läs in igen",
     "rescanRequested": "Inläsningen startar inom tio sekunder"
