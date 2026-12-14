@@ -36,11 +36,13 @@ import {
 } from "@bloomper/fgv-web-ui/ui/dropdown-menu";
 import { CoverImage } from "@/components/album/cover-image.client";
 import { CreditName } from "@/components/credit-name";
+import { PeoplePicker, type PersonValue, toPersonInput, toPersonValue } from "@/components/album/people-picker.client";
+import type { CreditPerson } from "@/lib/credits";
 import type { PickedSpex } from "@/components/spex/spex-picker.client";
 import { AlbumForm, type KindOption } from "@/components/album/album-form.client";
 import { formatDuration } from "@/components/player/lyrics";
 import { uploadFile } from "@/components/upload/tus.client";
-import type { TrackInput } from "@/gql/graphql";
+import type { CreditKind, TrackInput } from "@/gql/graphql";
 import {
   addTrackAction,
   createTrackAction,
@@ -76,6 +78,8 @@ export type EditorTrack = {
   melody?: string | null;
   lyricsAuthor?: string | null;
   arranger?: string | null;
+  /** Who the track credits; for a recording of a number, the lyrics authors and arrangers are the number's. */
+  people?: CreditPerson[];
   lyrics?: string | null;
   lyricsSynced: boolean;
   side?: string | null;
@@ -170,19 +174,22 @@ function TrackDialog({
   const fromNumber = !adding && track.creditsFromNumber;
   const { pending, run } = useAction();
   const [numberId, setNumberId] = useState(track.numberId ?? "");
-  const [input, setInput] = useState<TrackInput>({
+  const [input, setInput] = useState<Omit<TrackInput, "performers" | "lyricsAuthors" | "arrangers">>({
     discNumber: track.discNumber,
     trackNumber: track.trackNumber,
     title: track.title,
-    performers: track.performers ?? "",
     melody: track.melody ?? "",
-    lyricsAuthor: track.lyricsAuthor ?? "",
-    arranger: track.arranger ?? "",
     lyrics: track.lyrics ?? "",
     lyricsSynced: track.lyricsSynced,
     side: track.side ?? "",
   });
-  const field = (key: keyof TrackInput) => ({
+  // Spexare as Spexregister names them; for a recording of a number the lyrics authors and arrangers are Spexipedia's
+  const peopleOfKind = (kind: CreditKind) =>
+    (track.people ?? []).filter((person) => person.kind === kind).map(toPersonValue);
+  const [performers, setPerformers] = useState<PersonValue[]>(() => peopleOfKind("PERFORMER"));
+  const [lyricsAuthors, setLyricsAuthors] = useState<PersonValue[]>(() => (fromNumber ? [] : peopleOfKind("LYRICS_AUTHOR")));
+  const [arrangers, setArrangers] = useState<PersonValue[]>(() => (fromNumber ? [] : peopleOfKind("ARRANGER")));
+  const field = (key: keyof typeof input) => ({
     value: String(input[key] ?? ""),
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setInput({
@@ -206,7 +213,15 @@ function TrackDialog({
           onSubmit={(event) => {
             event.preventDefault();
             run(async () => {
-              const values = { ...input, discNumber: Number(input.discNumber), trackNumber: Number(input.trackNumber) };
+              const values: TrackInput = {
+                ...input,
+                discNumber: Number(input.discNumber),
+                trackNumber: Number(input.trackNumber),
+                performers: performers.map(toPersonInput),
+                ...(fromNumber
+                  ? {}
+                  : { lyricsAuthors: lyricsAuthors.map(toPersonInput), arrangers: arrangers.map(toPersonInput) }),
+              };
 
               if (adding) {
                 const added = await addTrackAction(albumId, values);
@@ -297,14 +312,11 @@ function TrackDialog({
               <p className="text-muted-foreground text-xs">{t("spexipediaNumberHelp")}</p>
             </div>
           )}
-          <div className="space-y-1">
-            <Label htmlFor="performers">{t("performers")}</Label>
-            <Input
-              id="performers"
-              maxLength={1000}
-              {...field("performers")}
-            />
-          </div>
+          <PeoplePicker
+            label={t("performers")}
+            value={performers}
+            onChange={setPerformers}
+          />
           {fromNumber ? (
             // The number's melody and credits are Spexipedia's (fgv-infra-deploy docs/data-ownership.md)
             <div className="bg-muted/40 space-y-1 rounded-md border p-3 text-sm">
@@ -349,22 +361,16 @@ function TrackDialog({
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <Label htmlFor="lyrics-author">{t("lyricsAuthor")}</Label>
-                  <Input
-                    id="lyrics-author"
-                    maxLength={255}
-                    {...field("lyricsAuthor")}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="arranger">{t("arranger")}</Label>
-                  <Input
-                    id="arranger"
-                    maxLength={255}
-                    {...field("arranger")}
-                  />
-                </div>
+                <PeoplePicker
+                  label={t("lyricsAuthor")}
+                  value={lyricsAuthors}
+                  onChange={setLyricsAuthors}
+                />
+                <PeoplePicker
+                  label={t("arranger")}
+                  value={arrangers}
+                  onChange={setArrangers}
+                />
               </div>
             </>
           )}

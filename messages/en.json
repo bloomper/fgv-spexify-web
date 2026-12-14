@@ -606,7 +606,15 @@
       "results": "Search results",
       "noResults": "No albums match.",
       "searching": "Searching…"
-    }
+    },
+    "unnamedSpexare": "Unknown spexare",
+    "fromSpexregister": "Spexare in Spexregister",
+    "unnamedSpexareHelp": "The spexare is not published in Spexregister, or Spexregister cannot be reached right now. The link is saved as it is.",
+    "removePerson": "Remove {name}",
+    "personSearch": "Search spexare, or type a name",
+    "addAsWritten": "Add as written",
+    "addAsWrittenHelp": "For someone who is not in Spexregister, e.g. a guest artist or a choir",
+    "searchingSpexregister": "Searching Spexregister…"
   },
   "Trash": {
     "title": "Trash",
@@ -854,7 +862,9 @@
       "original-artists": "The artists behind the original songs, from the parentheses after the melody.",
       "lyrics-authors": "Who wrote the lyrics.",
       "arrangers": "Who arranged the music."
-    }
+    },
+    "unnamedSpexare": "Unknown spexare",
+    "inSpexregister": "Show in Spexregister"
   },
   "SpexPicker": {
     "spex": "Spex",

@@ -29,7 +29,7 @@ import { SheetMusicPanel } from "@/components/sheet/sheet-music-panel.client";
 import { useTrackStudio } from "@/components/sheet/use-track-studio.client";
 import { useCycleRepeat } from "@/components/player/repeat.client";
 import { CreditName } from "@/components/credit-name";
-import { creditHref, splitCredits } from "@/lib/credits";
+import { creditHref, peopleOf, personHref, splitCredits } from "@/lib/credits";
 import { kindName } from "@/utils/format";
 import { cn } from "@/utils/utils";
 
@@ -307,18 +307,21 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
 function AboutTrack({ track, onNavigate }: { track: PlayerTrack; onNavigate: () => void }) {
   const t = useTranslations("Player");
   const locale = useLocale();
+  // Spexare by id under the name Spexregister has for them, others by name; from the joined names without people
+  const people = (kind: "PERFORMER" | "LYRICS_AUTHOR" | "ARRANGER", value: string | null | undefined) =>
+    track.people ? peopleOf(track.people, kind) : splitCredits(value).map((name) => ({ name, spexareId: null }));
   const credit = (kind: "PERFORMER" | "MELODY" | "LYRICS_AUTHOR" | "ARRANGER", value: string) => {
-    const names = kind === "MELODY" ? [value.trim()] : splitCredits(value);
+    const shown = kind === "MELODY" ? [{ name: value.trim(), spexareId: null }] : people(kind, value);
 
-    return names.map((name, i) => (
-      <React.Fragment key={name}>
+    return shown.map((person, i) => (
+      <React.Fragment key={person.spexareId ?? `name:${person.name}`}>
         {i > 0 && ", "}
         <Link
-          href={creditHref(kind, name)}
+          href={kind === "MELODY" ? creditHref(kind, person.name ?? "") : personHref(kind, person)}
           onClick={onNavigate}
           className="hover:underline"
         >
-          <CreditName name={name} />
+          <CreditName name={person.name ?? ""} />
         </Link>
       </React.Fragment>
     ));

@@ -12,6 +12,7 @@ type TrackLike = {
   melody?: string | null;
   lyricsAuthor?: string | null;
   arranger?: string | null;
+  people?: TrackRow["people"];
   durationMs: number;
   navidromeId?: string | null;
   lyrics?: string | null;
@@ -45,6 +46,7 @@ export function toRows(tracks: TrackLike[], plays: Plays = {}): TrackRow[] {
     melody: track.melody,
     lyricsAuthor: track.lyricsAuthor,
     arranger: track.arranger,
+    people: track.people,
     replayGain: track.replayGain,
     durationMs: track.durationMs,
     navidromeId: track.navidromeId,

@@ -3,13 +3,17 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCredits } from "@/lib/catalog/catalog.server";
 import { CreditName } from "@/components/credit-name";
-import { CREDIT_KINDS, creditHref } from "@/lib/credits";
+import { CREDIT_KINDS, personHref } from "@/lib/credits";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 import { CreditTabs } from "../credit-tabs";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
+/**
+ * Everyone and everything credited with a kind, with how many tracks each: a spexare once, under the name Spexregister
+ * has for them, others by name.
+ */
 export default async function CreditKindPage({ params }: { params: Promise<{ kind: string }> }) {
   return withPolicyPage(Policies.app.requireAccess, async () => {
     const { kind: segment } = await params;
@@ -37,9 +41,9 @@ export default async function CreditKindPage({ params }: { params: Promise<{ kin
         ) : (
           <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {credits.map((credit) => (
-              <li key={credit.name}>
+              <li key={credit.spexareId ?? `name:${credit.name}`}>
                 <Link
-                  href={creditHref(kind, credit.name)}
+                  href={personHref(kind, credit)}
                   className="hover:bg-accent flex items-baseline justify-between gap-3 rounded px-2 py-1.5"
                 >
                   <span className="min-w-0 truncate">

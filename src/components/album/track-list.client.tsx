@@ -45,7 +45,8 @@ import {
   starAction,
 } from "@/app/(app)/actions.server";
 import { useRadio } from "@/components/player/radio.client";
-import { creditHref, splitCredits } from "@/lib/credits";
+import { creditHref, peopleOf, personHref, splitCredits } from "@/lib/credits";
+import { CreditName } from "@/components/credit-name";
 import { AverageRating, RatingInput, RatingStars } from "@/components/rating.client";
 import { cn } from "@/utils/utils";
 import { formatDate } from "@/utils/format";
@@ -116,22 +117,28 @@ type Props = {
 };
 
 /**
- * The names in a credit as links to their pages, separated by commas.
+ * The track's performers as links to their pages, separated by commas: spexare by id, under the name Spexregister has
+ * for them, others by name.
  */
-function CreditLinks({ value, kind }: { value: string; kind: "PERFORMER" | "MELODY" }) {
-  const names = kind === "MELODY" ? [value.trim()] : splitCredits(value);
-
-  return names.map((name, i) => (
-    <React.Fragment key={name}>
+function PerformerLinks({ track }: { track: TrackRow }) {
+  return performersOf(track).map((person, i) => (
+    <React.Fragment key={person.spexareId ?? `name:${person.name}`}>
       {i > 0 && ", "}
       <Link
-        href={creditHref(kind, name)}
+        href={personHref("PERFORMER", person)}
         className="hover:text-foreground"
       >
-        {name}
+        <CreditName name={person.name ?? ""} />
       </Link>
     </React.Fragment>
   ));
+}
+
+/** The performers that have a name to show; from the joined names when the track came without its people. */
+function performersOf(track: TrackRow): { name?: string | null; spexareId?: string | null }[] {
+  return track.people
+    ? peopleOf(track.people, "PERFORMER")
+    : splitCredits(track.performers).map((name) => ({ name, spexareId: null }));
 }
 
 /**
@@ -152,12 +159,11 @@ function TrackSubtitle({ track, showAlbum }: { track: TrackRow; showAlbum?: bool
       </Link>
     );
   }
-  if (track.performers) {
+  if (performersOf(track).length > 0) {
     parts.push(
-      <CreditLinks
+      <PerformerLinks
         key="performers"
-        value={track.performers}
-        kind="PERFORMER"
+        track={track}
       />
     );
   }
@@ -165,10 +171,12 @@ function TrackSubtitle({ track, showAlbum }: { track: TrackRow; showAlbum?: bool
     parts.push(
       <React.Fragment key="melody">
         {t("melodyLabel")}{" "}
-        <CreditLinks
-          value={track.melody}
-          kind="MELODY"
-        />
+        <Link
+          href={creditHref("MELODY", track.melody.trim())}
+          className="hover:text-foreground"
+        >
+          {track.melody.trim()}
+        </Link>
       </React.Fragment>
     );
   }
@@ -691,25 +699,24 @@ export function TrackList({
                       {t("goToAlbum")}
                     </DropdownMenuItem>
                   )}
-                  {(track.melody || track.performers) && <DropdownMenuSeparator />}
+                  {(track.melody || performersOf(track).length > 0) && <DropdownMenuSeparator />}
                   {track.melody && (
                     <DropdownMenuItem render={<Link href={creditHref("MELODY", track.melody.trim())} />}>
                       <Music />
                       {t("goToMelody")}
                     </DropdownMenuItem>
                   )}
-                  {track.performers &&
-                    splitCredits(track.performers)
-                      .slice(0, 3)
-                      .map((name) => (
-                        <DropdownMenuItem
-                          key={name}
-                          render={<Link href={creditHref("PERFORMER", name)} />}
-                        >
-                          <MicVocal />
-                          {t("goToCredit", { name })}
-                        </DropdownMenuItem>
-                      ))}
+                  {performersOf(track)
+                    .slice(0, 3)
+                    .map((person) => (
+                      <DropdownMenuItem
+                        key={person.spexareId ?? `name:${person.name}`}
+                        render={<Link href={personHref("PERFORMER", person)} />}
+                      >
+                        <MicVocal />
+                        {t("goToCredit", { name: person.name ?? "" })}
+                      </DropdownMenuItem>
+                    ))}
                   {track.spexipediaUrl && (
                     <DropdownMenuItem
                       render={
