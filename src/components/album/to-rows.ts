@@ -17,6 +17,8 @@ type TrackLike = {
   lyrics?: string | null;
   lyricsSynced: boolean;
   listed: boolean;
+  hasAudio: boolean;
+  published?: boolean;
   fileMissing: boolean;
   videoLinks?: { videoId: string; videoTitle: string; chapterTitle: string; startSeconds: number }[];
   spexipediaUrl?: string | null;
@@ -49,6 +51,8 @@ export function toRows(tracks: TrackLike[], plays: Plays = {}): TrackRow[] {
     lyrics: track.lyrics,
     lyricsSynced: track.lyricsSynced,
     listed: track.listed,
+    hasAudio: track.hasAudio,
+    published: track.published,
     fileMissing: track.fileMissing,
     videoLinks: track.videoLinks,
     spexipediaUrl: track.spexipediaUrl,

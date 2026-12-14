@@ -80,7 +80,8 @@ export default async function AlbumPage({
                   album.year,
                   main?.categoryName,
                   t("tracks", { count: album.trackCount }),
-                  formatDuration(album.durationMs / 1000),
+                  // An album still without audio has no length to show
+                  album.durationMs > 0 && formatDuration(album.durationMs / 1000),
                 ]
                   .filter(Boolean)
                   .join(" · ")}

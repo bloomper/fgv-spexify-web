@@ -60,7 +60,12 @@ export type TrackRow = PlayerTrack & {
   melody?: string | null;
   lyricsAuthor?: string | null;
   arranger?: string | null;
+  /** Playable by listeners: with audio, in a published album and published itself. */
   listed: boolean;
+  /** Whether the track has its audio; one without is only an entry of the discography, which cannot be played. */
+  hasAudio: boolean;
+  /** Whether the track itself is published; without audio it is shown as published or not by this alone. */
+  published?: boolean;
   fileMissing: boolean;
   videoLinks?: { videoId: string; videoTitle: string; chapterTitle: string; startSeconds: number }[];
   /** The number the track records, on its spex's page in Spexipedia, which is public. */
@@ -77,6 +82,15 @@ export type TrackRow = PlayerTrack & {
   averageRating?: number | null;
   ratingCount?: number;
 };
+
+/** Whether the track can be played: it has audio, and its file is there. */
+const canPlay = (track: TrackRow) => track.hasAudio && !track.fileMissing;
+
+/**
+ * Whether to mark the track unpublished: with audio, when listeners cannot play it; without, when it is not published
+ * itself (it is still in the discography of a published album).
+ */
+const unpublished = (track: TrackRow) => (track.hasAudio ? !track.listed : track.published === false);
 
 type Props = {
   tracks: TrackRow[];
@@ -197,7 +211,7 @@ export function TrackList({
   );
   const ratingOf = (track: TrackRow) => ratings[track.id] ?? track.rating ?? 0;
   const [, startTransition] = useTransition();
-  const playable = tracks.filter((track) => !track.fileMissing);
+  const playable = tracks.filter(canPlay);
   const focused = focusTrackId && tracks.some((track) => track.id === focusTrackId) ? focusTrackId : null;
   const focusedRow = React.useRef<HTMLLIElement>(null);
 
@@ -376,7 +390,7 @@ export function TrackList({
                   variant="ghost"
                   size="icon"
                   className="relative size-10 shrink-0 overflow-hidden p-0"
-                  disabled={track.fileMissing}
+                  disabled={!canPlay(track)}
                   aria-label={
                     isCurrent && player.playing ? t("pause", { title: track.title }) : t("play", { title: track.title })
                   }
@@ -402,7 +416,7 @@ export function TrackList({
                   variant="ghost"
                   size="icon"
                   className="size-10 shrink-0"
-                  disabled={track.fileMissing}
+                  disabled={!canPlay(track)}
                   aria-label={
                     isCurrent && player.playing ? t("pause", { title: track.title }) : t("play", { title: track.title })
                   }
@@ -410,7 +424,7 @@ export function TrackList({
                 >
                   {isCurrent && player.playing ? (
                     <Pause />
-                  ) : isCurrent || track.fileMissing ? (
+                  ) : isCurrent || !canPlay(track) ? (
                     isCurrent ? (
                       <Play />
                     ) : (
@@ -438,7 +452,8 @@ export function TrackList({
                     />
                   )}
                   <span className="truncate text-sm font-medium">{track.title}</span>
-                  {!track.listed && <Badge variant="outline">{t("unpublished")}</Badge>}
+                  {unpublished(track) && <Badge variant="outline">{t("unpublished")}</Badge>}
+                  {!track.hasAudio && <Badge variant="secondary">{t("noAudio")}</Badge>}
                   {track.fileMissing && <Badge variant="destructive">{t("fileMissing")}</Badge>}
                 </div>
                 <div className="text-muted-foreground truncate text-xs">
@@ -575,19 +590,19 @@ export function TrackList({
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
                     onClick={() => player.playNext([track])}
-                    disabled={track.fileMissing}
+                    disabled={!canPlay(track)}
                   >
                     <ListStart />
                     {t("playNext")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => player.enqueue([track])}
-                    disabled={track.fileMissing}
+                    disabled={!canPlay(track)}
                   >
                     <ListEnd />
                     {t("addToQueue")}
                   </DropdownMenuItem>
-                  {track.listed && !track.fileMissing && (
+                  {track.listed && canPlay(track) && (
                     <DropdownMenuItem
                       onClick={() => radio.start({ trackId: track.id })}
                       disabled={radio.pending}
@@ -638,7 +653,7 @@ export function TrackList({
                         data-umami-event="track-download"
                       />
                     }
-                    disabled={track.fileMissing}
+                    disabled={!canPlay(track)}
                   >
                     <Download />
                     {t("download")}
@@ -753,7 +768,7 @@ export function PlayAllButtons({ tracks, radioAlbumId }: { tracks: TrackRow[]; r
   const t = useTranslations("Album");
   const player = usePlayer();
   const radio = useRadio();
-  const playable = tracks.filter((track) => !track.fileMissing);
+  const playable = tracks.filter(canPlay);
 
   return (
     <div className="flex flex-wrap gap-2">

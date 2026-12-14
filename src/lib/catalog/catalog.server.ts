@@ -64,7 +64,7 @@ const TopQuery = graphql(`
         }
         topTracks(by: $by, filter: $filter, limit: $limit) {
             id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger lyrics
-            lyricsSynced durationMs listed navidromeId fileMissing averageRating ratingCount likeCount totalPlays
+            lyricsSynced durationMs listed navidromeId fileMissing hasAudio averageRating ratingCount likeCount totalPlays
             replayGain { trackGain trackPeak albumGain albumPeak }
         }
         categories { id name albumCount }
@@ -132,7 +132,7 @@ const SearchQuery = graphql(`
             }
             tracks {
                 id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger lyrics
-                lyricsSynced format fileSize durationMs bitrate published listed trashedAt navidromeId fileMissing averageRating ratingCount
+                lyricsSynced format fileSize durationMs bitrate published listed trashedAt navidromeId fileMissing hasAudio averageRating ratingCount
                 replayGain { trackGain trackPeak albumGain albumPeak }
             }
         }
@@ -229,7 +229,7 @@ const TracksByNavidromeIdsQuery = graphql(`
     query TracksByNavidromeIds($ids: [String!]!) {
         tracksByNavidromeIds(ids: $ids) {
             id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger lyrics
-            lyricsSynced format fileSize durationMs bitrate published listed trashedAt navidromeId fileMissing averageRating ratingCount
+            lyricsSynced format fileSize durationMs bitrate published listed trashedAt navidromeId fileMissing hasAudio averageRating ratingCount
             replayGain { trackGain trackPeak albumGain albumPeak }
         }
     }
@@ -325,7 +325,7 @@ const CreditTracksQuery = graphql(`
     query CreditTracks($kind: CreditKind!, $name: String!) {
         creditTracks(kind: $kind, name: $name) {
             id albumId albumTitle discNumber trackNumber title performers melody lyricsAuthor arranger lyrics
-            lyricsSynced durationMs listed navidromeId fileMissing averageRating ratingCount
+            lyricsSynced durationMs listed navidromeId fileMissing hasAudio averageRating ratingCount
             replayGain { trackGain trackPeak albumGain albumPeak }
         }
     }

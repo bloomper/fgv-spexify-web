@@ -306,6 +306,7 @@
   "Album": {
     "revival": "Revival",
     "unpublished": "Unpublished",
+    "noAudio": "No audio",
     "fileMissing": "File missing",
     "tracks": "{count, plural, =1 {# track} other {# tracks}}",
     "playAll": "Play all",

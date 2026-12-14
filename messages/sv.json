@@ -306,6 +306,7 @@
   "Album": {
     "revival": "Nyuppsättning",
     "unpublished": "Opublicerad",
+    "noAudio": "Utan ljud",
     "fileMissing": "Filen saknas",
     "tracks": "{count, plural, =1 {# låt} other {# låtar}}",
     "playAll": "Spela allt",
