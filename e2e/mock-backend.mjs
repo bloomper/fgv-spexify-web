@@ -87,6 +87,10 @@ function track(id, albumId, albumTitle, number, title, extra = {}) {
     fileMissing: false,
     videoLinks: [],
     replayGain: { trackGain: -4.5, trackPeak: 0.95, albumGain: -4.0, albumPeak: 0.98 },
+    // As the server says it: whether the track has its audio file, which an entry of the discography lacks
+    get hasAudio() {
+      return this.format != null;
+    },
     ...extra,
   };
 }
@@ -670,6 +674,9 @@ const resolvers = {
     return { maintenanceJobRun: true };
   },
   LibraryStatus: (persona) => {
+    // A track in the trash, or of an album there
+    const trashed = (t) => Boolean(t.trashedAt || state.albums.find((album) => album.id === t.albumId)?.trashedAt);
+
     if (!persona.roles.includes("ADMIN")) {
       throw forbidden();
     }
@@ -682,6 +689,9 @@ const resolvers = {
         lastScanError: null,
         trackCount: state.tracks.length,
         listedTrackCount: state.tracks.filter((t) => t.listed).length,
+        withoutAudioTrackCount: state.tracks.filter((t) => !trashed(t) && !t.format).length,
+        unpublishedTrackCount: state.tracks.filter((t) => !trashed(t) && t.format && !t.listed).length,
+        trashedTrackCount: state.tracks.filter(trashed).length,
       },
     };
   },
@@ -803,7 +813,9 @@ const resolvers = {
   AlbumsPublish: (persona, { ids }) => {
     requireEditor(persona);
 
-    const albums = state.albums.filter((album) => !album.published && !album.trashedAt && (!ids || ids.includes(album.id)));
+    const albums = state.albums.filter(
+      (album) => !album.published && !album.trashedAt && (!ids || ids.includes(album.id))
+    );
 
     albums.forEach((album) => {
       album.published = true;

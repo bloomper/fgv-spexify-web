@@ -19,7 +19,10 @@ const TrashQuery = graphql(`
 `);
 const LibraryStatusQuery = graphql(`
     query LibraryStatus {
-        libraryStatus { navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount }
+        libraryStatus {
+            navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount
+            withoutAudioTrackCount unpublishedTrackCount trashedTrackCount
+        }
     }
 `);
 const AuditLogQuery = graphql(`

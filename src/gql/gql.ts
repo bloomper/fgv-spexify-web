@@ -21,7 +21,7 @@ type Documents = {
     "\n    mutation ApiKeyRevoke($id: ID!) { apiKeyRevoke(id: $id) }\n": typeof types.ApiKeyRevokeDocument,
     "\n    query Users {\n        users { id username displayName lastSeenAt appPasswordCount apiKeyCount locked }\n    }\n": typeof types.UsersDocument,
     "\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n        }\n    }\n": typeof types.TrashDocument,
-    "\n    query LibraryStatus {\n        libraryStatus { navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount }\n    }\n": typeof types.LibraryStatusDocument,
+    "\n    query LibraryStatus {\n        libraryStatus {\n            navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount\n            withoutAudioTrackCount unpublishedTrackCount trashedTrackCount\n        }\n    }\n": typeof types.LibraryStatusDocument,
     "\n    query AuditLog($page: Int, $size: Int, $filter: AuditFilter) {\n        auditLog(page: $page, size: $size, filter: $filter) {\n            totalCount page size\n            entries { id at actorId actorName action entityType entityId summary }\n        }\n    }\n": typeof types.AuditLogDocument,
     "\n    query AuditActors { auditActors { id name } }\n": typeof types.AuditActorsDocument,
     "\n    query Settings { settings { welcomeSv welcomeEn appPasswordExpiryMonths lockoutAttempts lockoutMinutes } }\n": typeof types.SettingsDocument,
@@ -104,7 +104,7 @@ const documents: Documents = {
     "\n    mutation ApiKeyRevoke($id: ID!) { apiKeyRevoke(id: $id) }\n": types.ApiKeyRevokeDocument,
     "\n    query Users {\n        users { id username displayName lastSeenAt appPasswordCount apiKeyCount locked }\n    }\n": types.UsersDocument,
     "\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n        }\n    }\n": types.TrashDocument,
-    "\n    query LibraryStatus {\n        libraryStatus { navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount }\n    }\n": types.LibraryStatusDocument,
+    "\n    query LibraryStatus {\n        libraryStatus {\n            navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount\n            withoutAudioTrackCount unpublishedTrackCount trashedTrackCount\n        }\n    }\n": types.LibraryStatusDocument,
     "\n    query AuditLog($page: Int, $size: Int, $filter: AuditFilter) {\n        auditLog(page: $page, size: $size, filter: $filter) {\n            totalCount page size\n            entries { id at actorId actorName action entityType entityId summary }\n        }\n    }\n": types.AuditLogDocument,
     "\n    query AuditActors { auditActors { id name } }\n": types.AuditActorsDocument,
     "\n    query Settings { settings { welcomeSv welcomeEn appPasswordExpiryMonths lockoutAttempts lockoutMinutes } }\n": types.SettingsDocument,
@@ -225,7 +225,7 @@ export function graphql(source: "\n    query Trash {\n        trash {\n         
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query LibraryStatus {\n        libraryStatus { navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount }\n    }\n"): (typeof documents)["\n    query LibraryStatus {\n        libraryStatus { navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount }\n    }\n"];
+export function graphql(source: "\n    query LibraryStatus {\n        libraryStatus {\n            navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount\n            withoutAudioTrackCount unpublishedTrackCount trashedTrackCount\n        }\n    }\n"): (typeof documents)["\n    query LibraryStatus {\n        libraryStatus {\n            navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount\n            withoutAudioTrackCount unpublishedTrackCount trashedTrackCount\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -713,7 +713,10 @@
     "idle": "Done",
     "lastScan": "Last scan",
     "tracks": "Tracks",
-    "trackCounts": "{listed} published of {all}",
+    "trackCounts": "{listed} playable of {all}",
+    "withoutAudio": "{count} without audio",
+    "unpublished": "{count} unpublished",
+    "trashed": "{count} in the trash",
     "error": "Error",
     "rescan": "Scan again",
     "rescanRequested": "The scan starts within ten seconds"

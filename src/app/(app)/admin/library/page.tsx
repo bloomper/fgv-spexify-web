@@ -36,7 +36,17 @@ export default async function LibraryPage() {
             <dt className="text-muted-foreground">{t("lastScan")}</dt>
             <dd>{status.lastScanAt ? formatInstant(status.lastScanAt) : "–"}</dd>
             <dt className="text-muted-foreground">{t("tracks")}</dt>
-            <dd>{t("trackCounts", { listed: status.listedTrackCount, all: status.trackCount })}</dd>
+            <dd>
+              {/* Why the others cannot be played; the kinds with none are left out */}
+              {[
+                t("trackCounts", { listed: status.listedTrackCount, all: status.trackCount }),
+                status.withoutAudioTrackCount > 0 && t("withoutAudio", { count: status.withoutAudioTrackCount }),
+                status.unpublishedTrackCount > 0 && t("unpublished", { count: status.unpublishedTrackCount }),
+                status.trashedTrackCount > 0 && t("trashed", { count: status.trashedTrackCount }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </dd>
             {status.lastScanError && (
               <>
                 <dt className="text-muted-foreground">{t("error")}</dt>
