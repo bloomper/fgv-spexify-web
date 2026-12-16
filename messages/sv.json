@@ -614,7 +614,17 @@
     "personSearch": "Sök spexare, eller skriv ett namn",
     "addAsWritten": "Lägg till som skrivet",
     "addAsWrittenHelp": "För den som inte finns i Spexregistret, t.ex. en gästartist eller en kör",
-    "searchingSpexregister": "Söker i Spexregistret…"
+    "searchingSpexregister": "Söker i Spexregistret…",
+    "albumCount": "{count, plural, one {# album} other {# album}}",
+    "filterAlbums": "Filtrera albumen",
+    "searchAlbums": "Sök album",
+    "allCategories": "Alla spex",
+    "allKinds": "Alla sorter",
+    "allYears": "Alla år",
+    "allStatuses": "Alla",
+    "resetFilters": "Rensa",
+    "noAlbums": "Det finns inga album ännu.",
+    "noMatchingAlbums": "Inga album matchar filtret."
   },
   "Trash": {
     "title": "Papperskorgen",
@@ -939,7 +949,11 @@
     "delete": "Radera samlingen",
     "confirmDelete": "Radera samlingen?",
     "confirmDeleteText": "Albumen finns kvar.",
-    "inCollections": "Ingår i"
+    "inCollections": "Ingår i",
+    "filter": "Filtrera samlingarna",
+    "search": "Titel eller beskrivning",
+    "resetFilters": "Rensa",
+    "noMatches": "Inga samlingar matchar sökningen."
   },
   "Recent": {
     "title": "Senast spelat",

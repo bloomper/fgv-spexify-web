@@ -15,10 +15,7 @@ export default async function AppsPage() {
     const serverUrl = (process.env.SUBSONIC_URL || process.env.BETTER_AUTH_URL || "").replace(/\/$/, "");
 
     return (
-      <Page
-        variant="content"
-        className="max-w-3xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("intro", { months: data?.settings.appPasswordExpiryMonths ?? 12 })}

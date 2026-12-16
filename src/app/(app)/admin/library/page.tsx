@@ -13,10 +13,7 @@ export default async function LibraryPage() {
     const status = await getLibraryStatus();
 
     return (
-      <Page
-        variant="content"
-        className="max-w-2xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("text")}
