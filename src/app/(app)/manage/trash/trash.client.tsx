@@ -90,7 +90,7 @@ export function TrashList({ albums, tracks, admin }: { albums: Item[]; tracks: I
   );
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col gap-6">
       {albums.length === 0 && tracks.length === 0 && (
         <DataEmpty
           title={t("empty")}

@@ -614,7 +614,17 @@
     "personSearch": "Search spexare, or type a name",
     "addAsWritten": "Add as written",
     "addAsWrittenHelp": "For someone who is not in Spexregister, e.g. a guest artist or a choir",
-    "searchingSpexregister": "Searching Spexregister…"
+    "searchingSpexregister": "Searching Spexregister…",
+    "albumCount": "{count, plural, one {# album} other {# albums}}",
+    "filterAlbums": "Filter the albums",
+    "searchAlbums": "Search albums",
+    "allCategories": "All spex",
+    "allKinds": "All kinds",
+    "allYears": "All years",
+    "allStatuses": "All",
+    "resetFilters": "Clear",
+    "noAlbums": "There are no albums yet.",
+    "noMatchingAlbums": "No albums match the filter."
   },
   "Trash": {
     "title": "Trash",
@@ -939,7 +949,11 @@
     "delete": "Delete the collection",
     "confirmDelete": "Delete the collection?",
     "confirmDeleteText": "The albums stay.",
-    "inCollections": "In"
+    "inCollections": "In",
+    "filter": "Filter the collections",
+    "search": "Title or description",
+    "resetFilters": "Clear",
+    "noMatches": "No collections match the search."
   },
   "Recent": {
     "title": "Recently played",

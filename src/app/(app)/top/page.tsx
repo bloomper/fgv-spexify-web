@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AlbumGrid } from "@/components/album/album-grid";
 import { PlayAllButtons, TrackList } from "@/components/album/track-list.client";
 import { toRows } from "@/components/album/to-rows";
-import { LinkSegments, LinkTabs } from "@/components/link-tabs";
+import { LinkSegments, LinkTabs } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { AverageRating } from "@/components/rating.client";
 import { getTop } from "@/lib/catalog/catalog.server";
 import { getListeningState } from "@/lib/catalog/listening.server";
@@ -14,6 +14,7 @@ import { withPolicyPage } from "@/utils/route.server";
 import { cn } from "@/utils/utils";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BY: TopBy[] = ["RATED", "LIKED", "PLAYED"];
@@ -57,13 +58,7 @@ export default async function TopPage({ searchParams }: { searchParams: Promise<
       }
       return `/top${search.size ? `?${search}` : ""}`;
     };
-    const chip = (active: boolean) =>
-      cn(
-        "rounded-full border px-2.5 py-0.5 text-xs",
-        active
-          ? "border-primary bg-primary/10 text-foreground"
-          : "text-muted-foreground hover:bg-accent hover:text-foreground"
-      );
+    const chip = (active: boolean) => chipVariants({ active });
     // The user's own rating is known only for the songs Navidrome gave us; the others show everyone's average alone
     const rows = toRows(data?.topTracks ?? [], listening.starredPlays).map((row) =>
       row.navidromeId && listening.starredPlays[row.navidromeId] ? row : { ...row, rating: undefined }

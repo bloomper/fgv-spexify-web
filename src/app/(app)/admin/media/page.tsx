@@ -14,10 +14,7 @@ export default async function MediaPage() {
     const media = await getAlbumMedia();
 
     return (
-      <Page
-        variant="content"
-        className="max-w-3xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("text")}

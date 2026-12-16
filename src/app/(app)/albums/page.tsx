@@ -13,6 +13,7 @@ import { cn } from "@/utils/utils";
 import { kindName } from "@/utils/format";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SORTS: AlbumSort[] = ["YEAR_DESC", "YEAR_ASC", "TITLE", "PUBLISHED", "RATING", "LIKES", "PLAYS"];
@@ -85,8 +86,7 @@ export default async function AlbumsPage({ searchParams }: { searchParams: Promi
       }
       return `/albums${query.size ? `?${query}` : ""}`;
     };
-    const chip = (active: boolean) =>
-      cn("rounded-full border px-3 py-1 text-sm", active ? "bg-primary text-primary-foreground" : "hover:bg-accent");
+    const chip = (active: boolean) => chipVariants({ active });
     const years = data?.years ?? [];
     // Kinds are configured by admins; those without albums are not offered
     const kinds = (data?.albumKinds ?? []).filter((item) => item.albumCount > 0);
