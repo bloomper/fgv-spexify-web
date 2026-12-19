@@ -281,8 +281,8 @@
   },
   "Albums": {
     "title": "Album",
-    "categories": "Spex",
-    "allCategories": "Alla",
+    "categories": "Spexkategori",
+    "allCategories": "Alla kategorier",
     "years": "År",
     "allYears": "Alla år",
     "none": "Inga album matchar.",
@@ -300,8 +300,12 @@
       "LIKES": "Mest gillat",
       "PLAYS": "Mest spelat"
     },
-    "kinds": "Sorter",
-    "allKinds": "Alla sorter"
+    "kinds": "Sort",
+    "allKinds": "Alla sorter",
+    "filters": "Filtrera album",
+    "decades": "Årtionde",
+    "allDecades": "Alla årtionden",
+    "resetFilters": "Rensa filtret"
   },
   "Album": {
     "revival": "Nyuppsättning",

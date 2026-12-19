@@ -297,9 +297,10 @@ test.describe("Ratings and liked albums", () => {
 
     await page.getByRole("combobox", { name: "Ordning" }).selectOption("TITLE");
     await expect(page).toHaveURL(/sort=TITLE/);
-    await page.getByRole("link", { name: "1970-talet" }).click();
+    await page.getByRole("combobox", { name: "Årtionde" }).click();
+    await page.getByRole("option", { name: "1970-talet" }).click();
     await expect(page).toHaveURL(/decade=1970/);
-    await expect(page.getByRole("link", { name: "1975", exact: true })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Årtionde" })).toContainText("1970-talet");
   });
 
   test("likes an album and finds it under Liked", async ({ page, loginAs, mock }) => {

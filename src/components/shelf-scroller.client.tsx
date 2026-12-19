@@ -4,14 +4,20 @@ import * as React from "react";
 import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useScrollEnds } from "@bloomper/fgv-web-ui/hooks/use-scroll-ends";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 
+const ARROW =
+  "aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent dark:aria-disabled:hover:bg-transparent";
+
 /**
- * A row that scrolls sideways, by swiping or with the arrows beside the shelf's heading on larger screens.
+ * A row that scrolls sideways, by swiping or with the arrows beside the shelf's heading on larger screens. An arrow that
+ * leads nowhere, at either end or when everything fits, is greyed out.
  */
 export function ShelfScroller({ label, children }: { label: string; children: React.ReactNode }) {
   const t = useTranslations("Home");
   const list = useRef<HTMLUListElement>(null);
+  const { canBack, canForward } = useScrollEnds(list);
   const scroll = (direction: 1 | -1) => {
     const element = list.current;
 
@@ -24,7 +30,9 @@ export function ShelfScroller({ label, children }: { label: string; children: Re
         <Button
           variant="ghost"
           size="icon-sm"
-          onClick={() => scroll(-1)}
+          aria-disabled={!canBack}
+          className={ARROW}
+          onClick={() => canBack && scroll(-1)}
           aria-label={t("scrollBack", { shelf: label })}
         >
           <ChevronLeft />
@@ -32,7 +40,9 @@ export function ShelfScroller({ label, children }: { label: string; children: Re
         <Button
           variant="ghost"
           size="icon-sm"
-          onClick={() => scroll(1)}
+          aria-disabled={!canForward}
+          className={ARROW}
+          onClick={() => canForward && scroll(1)}
           aria-label={t("scrollOn", { shelf: label })}
         >
           <ChevronRight />
