@@ -281,8 +281,8 @@
   },
   "Albums": {
     "title": "Albums",
-    "categories": "Spex",
-    "allCategories": "All",
+    "categories": "Spex category",
+    "allCategories": "All categories",
     "years": "Years",
     "allYears": "All years",
     "none": "No albums match.",
@@ -300,8 +300,12 @@
       "LIKES": "Most liked",
       "PLAYS": "Most played"
     },
-    "kinds": "Kinds",
-    "allKinds": "All kinds"
+    "kinds": "Kind",
+    "allKinds": "All kinds",
+    "filters": "Filter albums",
+    "decades": "Decade",
+    "allDecades": "All decades",
+    "resetFilters": "Clear the filter"
   },
   "Album": {
     "revival": "Revival",

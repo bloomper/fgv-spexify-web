@@ -75,9 +75,22 @@ describe("the start page's shelves", () => {
 
     expect(screen.getByRole("heading", { name: "Nytt" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Alla" })).toHaveAttribute("href", "/albums");
-    expect(screen.getByRole("list", { name: "Nytt" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /scrollOn/ }));
-    fireEvent.click(screen.getByRole("button", { name: /scrollBack/ }));
+
+    const list = screen.getByRole("list", { name: "Nytt" });
+    const back = screen.getByRole("button", { name: /scrollBack/ });
+    const on = screen.getByRole("button", { name: /scrollOn/ });
+
+    Object.defineProperty(list, "clientWidth", { value: 1000, configurable: true });
+    Object.defineProperty(list, "scrollWidth", { value: 1500, configurable: true });
+    fireEvent.scroll(list);
+    expect(back).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(back);
+    expect(scrollBy).not.toHaveBeenCalled();
+    fireEvent.click(on);
+    list.scrollLeft = 500;
+    fireEvent.scroll(list);
+    expect(on).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(back);
     expect(scrollBy).toHaveBeenCalledTimes(2);
     expect(scrollBy.mock.calls[1][0].left).toBeLessThan(0);
   });
