@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { GET as audio } from "@/app/api/audio/[id]/route";
@@ -61,7 +62,10 @@ describe("the media routes", () => {
   });
 
   it("asks for a raster cover only when the caller does", async () => {
-    await cover(new NextRequest("http://spexify.test/api/x?raster=true"), params("01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e"));
+    await cover(
+      new NextRequest("http://spexify.test/api/x?raster=true"),
+      params("01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e")
+    );
     expect(apiFetch).toHaveBeenCalledWith(
       "/api/albums/01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e/cover?raster=true",
       expect.anything()
