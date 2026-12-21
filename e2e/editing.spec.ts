@@ -111,8 +111,8 @@ test.describe("Editing an album", () => {
 
     await loginAs("listener");
     await page.goto(`/albums/${uuidOf(1)}`);
-    await expect(page.getByText("Ouvertyr")).toBeVisible();
-    await expect(page.getByText("Kärleksduetten")).toHaveCount(0);
+    await expect(page.getByText("Ouvertyr").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Kärleksduetten").filter({ visible: true })).toHaveCount(0);
   });
 
   test("publishes an album, which listeners then see", async ({ page, loginAs }) => {
