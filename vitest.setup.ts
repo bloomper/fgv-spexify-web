@@ -66,10 +66,10 @@ class MockResizeObserver implements ResizeObserver {
 vi.stubGlobal("ResizeObserver", MockResizeObserver);
 
 // Menus scroll the highlighted item into view. jsdom has no layout, so this is a no-op.
-Element.prototype.scrollIntoView = vi.fn();
+if (typeof Element !== "undefined") Element.prototype.scrollIntoView = vi.fn();
 
 // Base UI waits out running animations before it unmounts a popup. jsdom has no Web Animations API.
-Element.prototype.getAnimations = vi.fn(() => []);
+if (typeof Element !== "undefined") Element.prototype.getAnimations = vi.fn(() => []);
 
 vi.stubGlobal(
   "matchMedia",
