@@ -97,11 +97,11 @@ describe("the media routes", () => {
 });
 
 describe("POST /api/cover-upload/[id]", () => {
-  const upload = (headers: Record<string, string> = {}) => {
+  const upload = (headers: Record<string, string> = {}, query = "") => {
     const form = new FormData();
 
     form.append("file", new Blob([new Uint8Array([0x89, 0x50])], { type: "image/png" }), "cover.png");
-    return new NextRequest("http://spexify.test/api/cover-upload/01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e", {
+    return new NextRequest(`http://spexify.test/api/cover-upload/01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e${query}`, {
       method: "POST",
       body: form,
       headers: { host: "spexify.test", ...headers },
@@ -125,6 +125,29 @@ describe("POST /api/cover-upload/[id]", () => {
       expect.objectContaining({ method: "POST" })
     );
     expect(await response.json()).toEqual({ ok: true });
+  });
+
+  it("sends the form on as it came, file included", async () => {
+    apiFetch.mockResolvedValue(new Response("{}", { status: 200 }));
+
+    await coverUpload(upload(), params("01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e"));
+
+    const file = (apiFetch.mock.calls[0][1].body as FormData).get("file") as File;
+
+    expect(file.name).toBe("cover.png");
+    expect(file.type).toBe("image/png");
+    expect(new Uint8Array(await file.arrayBuffer())).toEqual(new Uint8Array([0x89, 0x50]));
+  });
+
+  it("sets the back of the sleeve with ?side=back", async () => {
+    apiFetch.mockResolvedValue(new Response("{}", { status: 200 }));
+
+    await coverUpload(upload({}, "?side=back"), params("01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e"));
+
+    expect(apiFetch).toHaveBeenCalledWith(
+      "/api/albums/01933f2a-7c3e-7b1a-9d2e-4f5a6b7c8d9e/back-cover",
+      expect.objectContaining({ method: "POST" })
+    );
   });
 
   it("passes the server's refusal on with its code and message", async () => {
