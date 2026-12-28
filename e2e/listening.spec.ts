@@ -210,10 +210,14 @@ test.describe("What the listener played", () => {
     await expect(player).toContainText("Ouvertyr");
 
     const account = page.locator("[data-sidebar=footer]").getByRole("button").first();
-    const accountBox = await account.boundingBox();
-    const playerBox = await player.boundingBox();
 
-    expect(accountBox!.y + accountBox!.height).toBeLessThanOrEqual(playerBox!.y);
+    // The sidebar makes room once the player has been measured, a moment after it opens
+    await expect(async () => {
+      const accountBox = await account.boundingBox();
+      const playerBox = await player.boundingBox();
+
+      expect(accountBox!.y + accountBox!.height).toBeLessThanOrEqual(playerBox!.y);
+    }).toPass({ timeout: 5_000 });
     await account.click();
     await expect(page.getByRole("menuitem", { name: "Logga ut" })).toBeVisible();
   });

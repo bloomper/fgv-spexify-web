@@ -192,6 +192,8 @@ describe("TrackList", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: "playNext" }));
     expect(player.playNext).toHaveBeenCalledWith([expect.objectContaining({ id: "1" })]);
 
+    // Until the menu has closed, the page behind it takes no clicks
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
     await userEvent.click(screen.getByRole("button", { name: /more/ }));
     expect((await screen.findByText("goToMelody")).closest("a")).toHaveAttribute(
       "href",
@@ -332,7 +334,8 @@ describe("TrackList", () => {
     show([row("1", { playCount: 1, played: null, rating: 0 })]);
 
     await userEvent.click(screen.getByRole("button", { name: /more/ }));
-    const group = await screen.findByRole("radiogroup", { name: /rate:/ });
+    // In the menu: the row has stars of its own
+    const group = within(await screen.findByRole("menu")).getByRole("radiogroup", { name: /rate:/ });
 
     await userEvent.click(within(group).getByRole("radio", { name: /"count":4/ }));
     await waitFor(() => expect(actions.rateAction).toHaveBeenCalledWith("nd-1", 4));
