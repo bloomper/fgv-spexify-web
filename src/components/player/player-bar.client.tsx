@@ -45,7 +45,7 @@ import { NowPlaying } from "@/components/player/now-playing.client";
 import { useCycleRepeat } from "@/components/player/repeat.client";
 import { CoverImage } from "@/components/album/cover-image.client";
 import { useIsMobile } from "@bloomper/fgv-web-ui/hooks/use-mobile";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * The player at the bottom of every page. On a large screen a bar with what plays, the controls and a seek bar in the

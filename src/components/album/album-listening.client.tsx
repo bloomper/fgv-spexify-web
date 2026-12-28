@@ -8,9 +8,9 @@ import { Heart } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { RatingInput } from "@/components/rating.client";
 import { rateAction, starAlbumAction } from "@/app/(app)/actions.server";
-import { cn } from "@/utils/utils";
-import { track } from "@/utils/umami";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { cn } from "@bloomper/fgv-web-ui/utils";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 
 /**
  * Whether the user likes an album (starred, in Navidrome's terms) and their rating of it, which live in Navidrome. Both change at once and go back when they cannot be

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { currentLine, parseLrc, singerOf } from "@/components/player/lyrics";
 import { type PlayerTrack, usePlayer } from "@/components/player/player-provider.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * The playing track's lyrics. Synchronised ones follow the playing line, which scrolls into the middle when

@@ -13,7 +13,7 @@ import {
   updateCollectionAction,
 } from "@/app/(app)/manage/actions.server";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 type Props = {
   collection?: { id: string; title: string; description?: string | null; albumIds: string[] };

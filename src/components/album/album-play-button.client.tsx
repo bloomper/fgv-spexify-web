@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Play } from "lucide-react";
 import { albumTracksAction } from "@/components/player/actions.server";
 import { usePlayer } from "@/components/player/player-provider.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * The round play button on an album's cover, shown when the cover is hovered or focused (always on touch screens).

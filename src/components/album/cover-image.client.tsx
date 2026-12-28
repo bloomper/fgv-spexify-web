@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Disc3 } from "lucide-react";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * An album's cover, or its spex poster, from {@code /api/cover/[id]}; a disc when it has neither.

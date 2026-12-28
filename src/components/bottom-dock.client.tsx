@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Heart, House, Library, ListMusic, Search } from "lucide-react";
 import { PlayerBar } from "@/components/player/player-bar.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 const TABS = [
   { href: "/", label: "Nav.home", icon: House, active: (path: string) => path === "/" },

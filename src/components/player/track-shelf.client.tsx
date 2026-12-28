@@ -5,7 +5,7 @@ import { Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { CoverImage } from "@/components/album/cover-image.client";
 import { type PlayerTrack, usePlayer } from "@/components/player/player-provider.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * Songs on a shelf, e.g. the finales: each with its album's cover; playing one plays the shelf from it.

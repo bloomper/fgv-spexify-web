@@ -48,11 +48,11 @@ import { useRadio } from "@/components/player/radio.client";
 import { creditHref, peopleOf, personHref, splitCredits } from "@/lib/credits";
 import { CreditName } from "@/components/credit-name";
 import { AverageRating, RatingInput, RatingStars } from "@/components/rating.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { formatDate } from "@/utils/format";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
-import { track as trackEvent } from "@/utils/umami";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { track as trackEvent } from "@bloomper/fgv-web-ui/shell/track";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import { NumberKindIcon } from "@/components/album/number-kind-icon";
 
 export type TrackRow = PlayerTrack & {
