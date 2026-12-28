@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlbumForm, type KindOption } from "@/components/album/album-form.client";
 import { createAlbumAction } from "@/app/(app)/manage/actions.server";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * The form for a new album. Cache Components keep the page mounted after leaving it, so the form starts over once an

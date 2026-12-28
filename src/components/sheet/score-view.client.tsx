@@ -42,7 +42,7 @@ import {
   scoreTimeAt,
   type Timeline,
 } from "@/lib/score/timeline";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /** What the cursor follows: the recording through a sync map, the notes played by the synth, or an editor's taps. */
 export type ScoreMode = "recording" | "notes" | "sync";

@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { formatDuration } from "@/components/player/lyrics";
 import { usePlayer } from "@/components/player/player-provider.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * The play queue: jump to a track, move it or take it out.

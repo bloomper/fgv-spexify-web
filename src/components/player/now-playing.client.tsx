@@ -31,7 +31,7 @@ import { useCycleRepeat } from "@/components/player/repeat.client";
 import { CreditName } from "@/components/credit-name";
 import { creditHref, peopleOf, personHref, splitCredits } from "@/lib/credits";
 import { kindName } from "@/utils/format";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 type Tab = "playing" | "lyrics" | "notes" | "queue" | "about";
 

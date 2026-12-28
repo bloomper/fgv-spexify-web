@@ -7,7 +7,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import type { TrackStudio } from "@/components/sheet/actions.server";
 import { PdfReader } from "@/components/sheet/pdf-reader.client";
 import { ScoreView } from "@/components/sheet/score-view.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 type SheetMusic = NonNullable<TrackStudio["sheetMusic"]>;
 type SheetFile = SheetMusic["versions"][number]["files"][number];

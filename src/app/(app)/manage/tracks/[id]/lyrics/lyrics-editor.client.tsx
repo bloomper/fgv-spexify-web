@@ -14,7 +14,7 @@ import { usePlayer } from "@/components/player/player-provider.client";
 import { formatDuration } from "@/components/player/lyrics";
 import { lineAt, lrcTime, parseTime, type TimedLine, toLines, toLyrics, withText } from "@/components/player/lrc";
 import { restoreLyricsAction, saveLyricsAction } from "@/app/(app)/manage/actions.server";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 type Revision = { id: string; lyrics?: string | null; synced: boolean; createdAt: string; createdBy?: string | null };
 

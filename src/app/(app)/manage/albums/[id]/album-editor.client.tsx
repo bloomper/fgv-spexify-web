@@ -58,7 +58,7 @@ import {
   updateAlbumAction,
   updateTrackAction,
 } from "@/app/(app)/manage/actions.server";
-import { track as trackEvent } from "@/utils/umami";
+import { track as trackEvent } from "@bloomper/fgv-web-ui/shell/track";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 
@@ -187,7 +187,9 @@ function TrackDialog({
   const peopleOfKind = (kind: CreditKind) =>
     (track.people ?? []).filter((person) => person.kind === kind).map(toPersonValue);
   const [performers, setPerformers] = useState<PersonValue[]>(() => peopleOfKind("PERFORMER"));
-  const [lyricsAuthors, setLyricsAuthors] = useState<PersonValue[]>(() => (fromNumber ? [] : peopleOfKind("LYRICS_AUTHOR")));
+  const [lyricsAuthors, setLyricsAuthors] = useState<PersonValue[]>(() =>
+    fromNumber ? [] : peopleOfKind("LYRICS_AUTHOR")
+  );
   const [arrangers, setArrangers] = useState<PersonValue[]>(() => (fromNumber ? [] : peopleOfKind("ARRANGER")));
   const field = (key: keyof typeof input) => ({
     value: String(input[key] ?? ""),

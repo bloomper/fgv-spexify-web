@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ShelfScroller } from "@/components/shelf-scroller.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * A shelf of the start page: a heading, a link to everything of its kind, and large covers that scroll sideways.

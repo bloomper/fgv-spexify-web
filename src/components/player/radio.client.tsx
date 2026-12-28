@@ -7,7 +7,7 @@ import { Radio } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { radioAction } from "@/components/player/actions.server";
 import { usePlayer } from "@/components/player/player-provider.client";
-import { track as trackEvent } from "@/utils/umami";
+import { track as trackEvent } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Starts radio: from a track (which plays first), from an album (other albums' tracks that go with it), or at random.

@@ -1,5 +1,5 @@
 import { type KindName, kindName } from "@/utils/format";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 // Literal classes, so that Tailwind keeps them; the theme's chart colours
 const COLOURS = [

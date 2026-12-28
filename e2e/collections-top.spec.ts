@@ -23,12 +23,15 @@ test.describe("Collections and the top list", () => {
   test("the top list ranks by tabs, switches between songs and albums and says each number", async ({
     page,
     loginAs,
+    mock,
   }) => {
     await loginAs("listener");
     // Something liked, as the mock starts with nobody having done anything
     await page.goto(`/albums/${uuidOf(1)}`);
     await page.getByRole("button", { name: "Gilla Ouvertyr" }).click();
     await expect(page.getByRole("button", { name: "Sluta gilla Ouvertyr" })).toBeVisible();
+    // The heart changes before it is saved; leaving the page sooner could lose it
+    await expect.poll(async () => (await mock.state()).starred).toHaveLength(1);
     await page.goto("/top");
 
     const ranking = page.getByRole("navigation", { name: "Rangordna efter" });

@@ -16,7 +16,7 @@ import {
   revokeApiKeyAction,
   revokeAppPasswordAction,
 } from "./actions.server";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 
 type Credential = {
