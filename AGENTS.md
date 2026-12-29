@@ -106,9 +106,9 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - **Context menu and dragging**: `TrackList` puts the same items in the "…" menu and in `ContextMenu`
   (`src/components/context-menu.client.tsx`, Base UI's, since the shared package has none), which opens on right click
   or a long press. Dragging is native HTML drag and drop, in `src/components/player/drag.client.ts`, and off on touch
-  screens (`useCanDrag`): a row dragged from a list shows the `DropTray` (the queue and the user's own playlists), the
-  player takes it too (`BottomDock`), and `useDragReorder` moves rows in the queue and in one's own playlist. Everything
-  dragging does is also in a menu or a button; keep it so.
+  screens (`useCanDrag`): a row dragged from a list shows the `DropTray` (the queue and the user's own playlists; not on
+  one's own playlist, whose rows it would cover), the player takes it too (`BottomDock`), and `useDragReorder` moves
+  rows in the queue and in one's own playlist. Everything dragging does is also in a menu or a button; keep it so.
 - **Credits** (`/credits/[kind]/[name]`) list the tracks of a performer, melody, original artist (the parentheses after
   the melody), lyricist or arranger. A track's `people` are its performers, lyrics authors and arrangers: spexare by
   id, shown by Spexregister's name (`CreditName`), others by name; `personHref` leads to

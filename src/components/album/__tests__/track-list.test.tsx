@@ -394,7 +394,12 @@ describe("TrackList", () => {
     const rows = screen.getAllByRole("listitem");
 
     fireEvent.dragStart(rows[2], { dataTransfer: dataTransfer() });
-    await screen.findByTestId("drop-tray");
+    // The line above the first one says where it lands; the tray stays away from the rows
+    await waitFor(() => {
+      fireEvent.dragOver(rows[0], { dataTransfer: dataTransfer() });
+      expect(rows[0].className).toContain("shadow-[inset_0_2px");
+    });
+    expect(screen.queryByTestId("drop-tray")).toBeNull();
     fireEvent.drop(rows[0], { dataTransfer: dataTransfer() });
     await waitFor(() => expect(actions.reorderPlaylistAction).toHaveBeenCalledWith("pl-1", ["nd-3", "nd-1", "nd-2"]));
     fireEvent.dragEnd(rows[2], { dataTransfer: dataTransfer() });

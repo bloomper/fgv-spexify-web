@@ -902,7 +902,8 @@ export function TrackList({
           );
         })}
       </ol>
-      {dragged && (
+      {/* Not on one's own playlist: it would cover the rows the track is moved among, and the player takes it anyway */}
+      {dragged && !playlistId && (
         <DropTray
           track={dragged}
           playlists={playlists}
