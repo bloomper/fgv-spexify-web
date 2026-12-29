@@ -76,4 +76,53 @@ test.describe("Playlists", () => {
       .poll(async () => (await mock.state()).playlists[0].entries)
       .toEqual([`nd-${uuidOf(12)}`, `nd-${uuidOf(11)}`]);
   });
+
+  test("a track is dragged to a playlist and to the queue, and reordered in both", async ({ page, mock }) => {
+    await page.goto(`/albums/${uuidOf(1)}`);
+
+    const row = (title: string) => page.getByRole("listitem").filter({ hasText: title });
+    const tray = page.getByTestId("drop-tray");
+    // Dragged step by step: the tray shows only while a track is being dragged
+    const drag = async (title: string, target: string) => {
+      await row(title).getByText(title, { exact: true }).hover();
+      await page.mouse.down();
+      await page.mouse.move(400, 400, { steps: 3 });
+      await tray.getByText(target, { exact: true }).hover();
+      await page.mouse.up();
+      await expect(tray).toHaveCount(0);
+    };
+
+    await drag("Kärleksduetten", "Favoriter");
+    await expect(page.getByText("Tillagd i spellistan")).toBeVisible();
+    expect((await mock.state()).playlists[0].entries).toEqual([`nd-${uuidOf(11)}`, `nd-${uuidOf(12)}`]);
+
+    await drag("Ouvertyr", "Lägg i kön");
+    await expect(page.getByRole("region", { name: "Spelare" })).toContainText("Ouvertyr");
+    // Now that there is a player, it takes tracks too
+    await row("Kärleksduetten")
+      .getByText("Kärleksduetten", { exact: true })
+      .dragTo(page.getByRole("region", { name: "Spelare" }));
+    await page.getByRole("button", { name: "Kö", exact: true }).click();
+
+    const queue = page.getByRole("dialog").getByRole("listitem");
+
+    await expect(queue).toHaveCount(2);
+    await queue.filter({ hasText: "Kärleksduetten" }).dragTo(queue.first());
+    await expect(queue.first()).toContainText("Kärleksduetten");
+
+    await page.goto("/playlists/pl-1");
+    await row("Kärleksduetten").getByText("Kärleksduetten", { exact: true }).dragTo(row("Ouvertyr").first());
+    await expect
+      .poll(async () => (await mock.state()).playlists[0].entries)
+      .toEqual([`nd-${uuidOf(12)}`, `nd-${uuidOf(11)}`]);
+  });
+
+  test("the menu of a track also opens on right click", async ({ page, mock }) => {
+    await page.goto(`/albums/${uuidOf(1)}`);
+    await page.getByText("Kärleksduetten", { exact: true }).click({ button: "right" });
+    await expect(page.getByRole("menuitem", { name: "Lägg i kön" })).toBeVisible();
+    await page.getByRole("menuitem", { name: "Lägg till i Favoriter" }).click();
+    await expect(page.getByText("Tillagd i spellistan")).toBeVisible();
+    expect((await mock.state()).playlists[0].entries).toContain(`nd-${uuidOf(12)}`);
+  });
 });

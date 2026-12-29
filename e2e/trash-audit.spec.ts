@@ -37,6 +37,7 @@ test.describe("The trash", () => {
     await expect(page.getByText("Lagt i papperskorgen")).toBeVisible();
 
     await page.goto("/manage/trash");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Album", "Låtar"]);
     await page
       .getByRole("listitem")
       .filter({ hasText: "Opublicerat album" })

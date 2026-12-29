@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Heart, House, Library, ListMusic, Search } from "lucide-react";
+import { draggedIsPlayable, useTrackDrop } from "@/components/player/drag.client";
 import { PlayerBar } from "@/components/player/player-bar.client";
+import { usePlayer } from "@/components/player/player-provider.client";
 import { cn } from "@bloomper/fgv-web-ui/utils";
 
 const TABS = [
@@ -61,10 +63,13 @@ export function MobileTabBar() {
 
 /**
  * The bottom of every page: the player and, on a phone, the tabs below it. It sets {@code --player-height} on
- * {@code <html>} to its height, so that the page and the sidebar end above it.
+ * {@code <html>} to its height, so that the page and the sidebar end above it. A track dropped on it goes last in the
+ * queue.
  */
 export function BottomDock() {
   const dock = useRef<HTMLDivElement>(null);
+  const player = usePlayer();
+  const drop = useTrackDrop((track) => player.enqueue([track]), draggedIsPlayable);
 
   useEffect(() => {
     const element = dock.current;
@@ -94,7 +99,8 @@ export function BottomDock() {
   return (
     <div
       ref={dock}
-      className="fixed inset-x-0 bottom-0 z-40"
+      className={cn("fixed inset-x-0 bottom-0 z-40", drop.over && "ring-primary ring-2")}
+      {...drop.props}
     >
       <PlayerBar />
       <MobileTabBar />

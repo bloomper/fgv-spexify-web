@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TrackList, type TrackRow } from "@/components/album/track-list.client";
 import { DialogsProvider } from "@bloomper/fgv-web-ui/shell/dialogs";
@@ -346,5 +346,69 @@ describe("TrackList", () => {
     await waitFor(() => expect(actions.rateAction).toHaveBeenLastCalledWith("nd-1", 0));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("rateFailed"));
     expect(screen.getByRole("img", { name: /rated:.*"count":4/ })).toBeInTheDocument();
+  });
+
+  it("opens the same menu on right click as from the button", async () => {
+    show([row("1"), row("2")]);
+
+    await userEvent.click(screen.getAllByRole("button", { name: /more/ })[1]);
+    const items = (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+
+    fireEvent.contextMenu(screen.getByText("Låt 2"));
+    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual(items);
+    await userEvent.click(screen.getByRole("menuitem", { name: "playNext" }));
+    expect(player.playNext).toHaveBeenCalledWith([expect.objectContaining({ id: "2" })]);
+  });
+
+  /** jsdom has no DataTransfer; what is dragged is kept by the application, so an object that takes the calls will do. */
+  const dataTransfer = () => ({ setData: vi.fn(), setDragImage: vi.fn(), effectAllowed: "", dropEffect: "" });
+
+  it("shows where a dragged track can be dropped, and puts it in the queue or a playlist there", async () => {
+    show([row("1"), row("2", { fileMissing: true })]);
+
+    const [first, missing] = screen.getAllByRole("listitem");
+
+    expect(screen.queryByTestId("drop-tray")).toBeNull();
+    fireEvent.dragStart(first, { dataTransfer: dataTransfer() });
+    fireEvent.drop(within(await screen.findByTestId("drop-tray")).getByText("addToQueue"), {
+      dataTransfer: dataTransfer(),
+    });
+    expect(player.enqueue).toHaveBeenCalledWith([expect.objectContaining({ id: "1" })]);
+    fireEvent.dragEnd(first, { dataTransfer: dataTransfer() });
+    await waitFor(() => expect(screen.queryByTestId("drop-tray")).toBeNull());
+
+    // One that cannot be played is offered to the playlists only
+    fireEvent.dragStart(missing, { dataTransfer: dataTransfer() });
+    const tray = within(await screen.findByTestId("drop-tray"));
+
+    expect(tray.queryByText("addToQueue")).toBeNull();
+    fireEvent.drop(tray.getByText("Favoriter"), { dataTransfer: dataTransfer() });
+    await waitFor(() => expect(actions.addToPlaylistAction).toHaveBeenCalledWith("pl-1", null, ["nd-2"]));
+  });
+
+  it("on a playlist moves a track to where it is dropped, and elsewhere nowhere", async () => {
+    const { unmount } = show([row("1"), row("2"), row("3")], { playlistId: "pl-1" });
+    const rows = screen.getAllByRole("listitem");
+
+    fireEvent.dragStart(rows[2], { dataTransfer: dataTransfer() });
+    // The line above the first one says where it lands; the tray stays away from the rows
+    await waitFor(() => {
+      fireEvent.dragOver(rows[0], { dataTransfer: dataTransfer() });
+      expect(rows[0].className).toContain("shadow-[inset_0_2px");
+    });
+    expect(screen.queryByTestId("drop-tray")).toBeNull();
+    fireEvent.drop(rows[0], { dataTransfer: dataTransfer() });
+    await waitFor(() => expect(actions.reorderPlaylistAction).toHaveBeenCalledWith("pl-1", ["nd-3", "nd-1", "nd-2"]));
+    fireEvent.dragEnd(rows[2], { dataTransfer: dataTransfer() });
+    unmount();
+
+    show([row("1"), row("2")]);
+    fireEvent.dragStart(screen.getAllByRole("listitem")[1], { dataTransfer: dataTransfer() });
+    await screen.findByTestId("drop-tray");
+    fireEvent.drop(screen.getAllByRole("listitem")[0], { dataTransfer: dataTransfer() });
+    expect(actions.reorderPlaylistAction).toHaveBeenCalledTimes(1);
   });
 });

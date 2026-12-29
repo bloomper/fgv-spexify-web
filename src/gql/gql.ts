@@ -14,13 +14,13 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n    query Apps {\n        me { username displayName }\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n": typeof types.AppsDocument,
+    "\n    query Apps {\n        me { username displayName }\n        appLoginLockedUntil\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n": typeof types.AppsDocument,
     "\n    mutation AppPasswordCreate($name: String!) {\n        appPasswordCreate(name: $name) { password username appPassword { id name } }\n    }\n": typeof types.AppPasswordCreateDocument,
     "\n    mutation AppPasswordRevoke($id: ID!) { appPasswordRevoke(id: $id) }\n": typeof types.AppPasswordRevokeDocument,
     "\n    mutation ApiKeyCreate($name: String!) { apiKeyCreate(name: $name) { key apiKey { id name } } }\n": typeof types.ApiKeyCreateDocument,
     "\n    mutation ApiKeyRevoke($id: ID!) { apiKeyRevoke(id: $id) }\n": typeof types.ApiKeyRevokeDocument,
     "\n    query Users {\n        users { id username displayName lastSeenAt appPasswordCount apiKeyCount locked }\n    }\n": typeof types.UsersDocument,
-    "\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n        }\n    }\n": typeof types.TrashDocument,
+    "\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n            collections { id title trashedAt albums { id } }\n        }\n    }\n": typeof types.TrashDocument,
     "\n    query LibraryStatus {\n        libraryStatus {\n            navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount\n            withoutAudioTrackCount unpublishedTrackCount trashedTrackCount\n        }\n    }\n": typeof types.LibraryStatusDocument,
     "\n    query AuditLog($page: Int, $size: Int, $filter: AuditFilter) {\n        auditLog(page: $page, size: $size, filter: $filter) {\n            totalCount page size\n            entries { id at actorId actorName action entityType entityId summary }\n        }\n    }\n": typeof types.AuditLogDocument,
     "\n    query AuditActors { auditActors { id name } }\n": typeof types.AuditActorsDocument,
@@ -46,6 +46,10 @@ type Documents = {
     "\n    query Collection($id: ID!) {\n        collection(id: $id) {\n            id title description createdAt lastModifiedAt\n            albums {\n                id title year kind { ...KindFields } hasCover published trackCount durationMs averageRating ratingCount\n                spex { id title year revival parentId familyId categoryId categoryName }\n            }\n        }\n    }\n": typeof types.CollectionDocument,
     "mutation CollectionCreate($input: CollectionInput!) { collectionCreate(input: $input) { id } }": typeof types.CollectionCreateDocument,
     "mutation CollectionUpdate($id: ID!, $input: CollectionInput!) { collectionUpdate(id: $id, input: $input) { id } }": typeof types.CollectionUpdateDocument,
+    "\n    mutation CollectionsMerge($targetId: ID!, $sourceIds: [ID!]!) {\n        collectionsMerge(targetId: $targetId, sourceIds: $sourceIds) { collection { id } added trashed }\n    }\n": typeof types.CollectionsMergeDocument,
+    "\n    mutation CollectionSplit($id: ID!, $albumIds: [ID!]!, $title: String!) {\n        collectionSplit(id: $id, albumIds: $albumIds, title: $title) { id }\n    }\n": typeof types.CollectionSplitDocument,
+    "mutation CollectionTrash($id: ID!) { collectionTrash(id: $id) { id } }": typeof types.CollectionTrashDocument,
+    "mutation CollectionRestore($id: ID!) { collectionRestore(id: $id) { id } }": typeof types.CollectionRestoreDocument,
     "mutation CollectionDelete($id: ID!) { collectionDelete(id: $id) }": typeof types.CollectionDeleteDocument,
     "\n    query AlbumMedia {\n        albumMedia { id nameSv nameEn position albumCount }\n    }\n": typeof types.AlbumMediaDocument,
     "\n    mutation AlbumMediumCreate($input: AlbumMediumInput!) { albumMediumCreate(input: $input) { id } }\n": typeof types.AlbumMediumCreateDocument,
@@ -99,13 +103,13 @@ type Documents = {
     "\n    mutation ScoreAlign($trackId: ID!, $fileId: ID!) {\n        scoreAlign(trackId: $trackId, fileId: $fileId) { ...ScoreSyncFields }\n    }\n": typeof types.ScoreAlignDocument,
 };
 const documents: Documents = {
-    "\n    query Apps {\n        me { username displayName }\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n": types.AppsDocument,
+    "\n    query Apps {\n        me { username displayName }\n        appLoginLockedUntil\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n": types.AppsDocument,
     "\n    mutation AppPasswordCreate($name: String!) {\n        appPasswordCreate(name: $name) { password username appPassword { id name } }\n    }\n": types.AppPasswordCreateDocument,
     "\n    mutation AppPasswordRevoke($id: ID!) { appPasswordRevoke(id: $id) }\n": types.AppPasswordRevokeDocument,
     "\n    mutation ApiKeyCreate($name: String!) { apiKeyCreate(name: $name) { key apiKey { id name } } }\n": types.ApiKeyCreateDocument,
     "\n    mutation ApiKeyRevoke($id: ID!) { apiKeyRevoke(id: $id) }\n": types.ApiKeyRevokeDocument,
     "\n    query Users {\n        users { id username displayName lastSeenAt appPasswordCount apiKeyCount locked }\n    }\n": types.UsersDocument,
-    "\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n        }\n    }\n": types.TrashDocument,
+    "\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n            collections { id title trashedAt albums { id } }\n        }\n    }\n": types.TrashDocument,
     "\n    query LibraryStatus {\n        libraryStatus {\n            navidromeAvailable scanning scanPending lastScanAt lastScanError trackCount listedTrackCount\n            withoutAudioTrackCount unpublishedTrackCount trashedTrackCount\n        }\n    }\n": types.LibraryStatusDocument,
     "\n    query AuditLog($page: Int, $size: Int, $filter: AuditFilter) {\n        auditLog(page: $page, size: $size, filter: $filter) {\n            totalCount page size\n            entries { id at actorId actorName action entityType entityId summary }\n        }\n    }\n": types.AuditLogDocument,
     "\n    query AuditActors { auditActors { id name } }\n": types.AuditActorsDocument,
@@ -131,6 +135,10 @@ const documents: Documents = {
     "\n    query Collection($id: ID!) {\n        collection(id: $id) {\n            id title description createdAt lastModifiedAt\n            albums {\n                id title year kind { ...KindFields } hasCover published trackCount durationMs averageRating ratingCount\n                spex { id title year revival parentId familyId categoryId categoryName }\n            }\n        }\n    }\n": types.CollectionDocument,
     "mutation CollectionCreate($input: CollectionInput!) { collectionCreate(input: $input) { id } }": types.CollectionCreateDocument,
     "mutation CollectionUpdate($id: ID!, $input: CollectionInput!) { collectionUpdate(id: $id, input: $input) { id } }": types.CollectionUpdateDocument,
+    "\n    mutation CollectionsMerge($targetId: ID!, $sourceIds: [ID!]!) {\n        collectionsMerge(targetId: $targetId, sourceIds: $sourceIds) { collection { id } added trashed }\n    }\n": types.CollectionsMergeDocument,
+    "\n    mutation CollectionSplit($id: ID!, $albumIds: [ID!]!, $title: String!) {\n        collectionSplit(id: $id, albumIds: $albumIds, title: $title) { id }\n    }\n": types.CollectionSplitDocument,
+    "mutation CollectionTrash($id: ID!) { collectionTrash(id: $id) { id } }": types.CollectionTrashDocument,
+    "mutation CollectionRestore($id: ID!) { collectionRestore(id: $id) { id } }": types.CollectionRestoreDocument,
     "mutation CollectionDelete($id: ID!) { collectionDelete(id: $id) }": types.CollectionDeleteDocument,
     "\n    query AlbumMedia {\n        albumMedia { id nameSv nameEn position albumCount }\n    }\n": types.AlbumMediaDocument,
     "\n    mutation AlbumMediumCreate($input: AlbumMediumInput!) { albumMediumCreate(input: $input) { id } }\n": types.AlbumMediumCreateDocument,
@@ -201,7 +209,7 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query Apps {\n        me { username displayName }\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n"): (typeof documents)["\n    query Apps {\n        me { username displayName }\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n"];
+export function graphql(source: "\n    query Apps {\n        me { username displayName }\n        appLoginLockedUntil\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n"): (typeof documents)["\n    query Apps {\n        me { username displayName }\n        appLoginLockedUntil\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -225,7 +233,7 @@ export function graphql(source: "\n    query Users {\n        users { id usernam
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n        }\n    }\n"): (typeof documents)["\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n        }\n    }\n"];
+export function graphql(source: "\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n            collections { id title trashedAt albums { id } }\n        }\n    }\n"): (typeof documents)["\n    query Trash {\n        trash {\n            albums { id title year trashedAt trackCount }\n            tracks { id title albumId albumTitle trashedAt }\n            collections { id title trashedAt albums { id } }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -326,6 +334,22 @@ export function graphql(source: "mutation CollectionCreate($input: CollectionInp
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "mutation CollectionUpdate($id: ID!, $input: CollectionInput!) { collectionUpdate(id: $id, input: $input) { id } }"): (typeof documents)["mutation CollectionUpdate($id: ID!, $input: CollectionInput!) { collectionUpdate(id: $id, input: $input) { id } }"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation CollectionsMerge($targetId: ID!, $sourceIds: [ID!]!) {\n        collectionsMerge(targetId: $targetId, sourceIds: $sourceIds) { collection { id } added trashed }\n    }\n"): (typeof documents)["\n    mutation CollectionsMerge($targetId: ID!, $sourceIds: [ID!]!) {\n        collectionsMerge(targetId: $targetId, sourceIds: $sourceIds) { collection { id } added trashed }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    mutation CollectionSplit($id: ID!, $albumIds: [ID!]!, $title: String!) {\n        collectionSplit(id: $id, albumIds: $albumIds, title: $title) { id }\n    }\n"): (typeof documents)["\n    mutation CollectionSplit($id: ID!, $albumIds: [ID!]!, $title: String!) {\n        collectionSplit(id: $id, albumIds: $albumIds, title: $title) { id }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "mutation CollectionTrash($id: ID!) { collectionTrash(id: $id) { id } }"): (typeof documents)["mutation CollectionTrash($id: ID!) { collectionTrash(id: $id) { id } }"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "mutation CollectionRestore($id: ID!) { collectionRestore(id: $id) { id } }"): (typeof documents)["mutation CollectionRestore($id: ID!) { collectionRestore(id: $id) { id } }"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

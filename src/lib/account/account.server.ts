@@ -6,6 +6,7 @@ import { runMutation, runQuery } from "@/lib/graphql.server";
 const AppsQuery = graphql(`
     query Apps {
         me { username displayName }
+        appLoginLockedUntil
         appPasswords { id name createdAt lastUsedAt expiresAt expired }
         apiKeys { id name createdAt lastUsedAt }
         settings { appPasswordExpiryMonths }

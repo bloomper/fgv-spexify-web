@@ -33,4 +33,17 @@ test.describe("My apps", () => {
     await answerDialog(page, "Bekräfta");
     await expect(page.getByText("Feishin")).toHaveCount(0);
   });
+
+  test("tells a user locked out of the apps so, and until when", async ({ page, loginAs, mock }) => {
+    await loginAs("listener");
+    await page.goto("/apps");
+    await expect(page.getByRole("heading", { name: "Ansluta en app" })).toBeVisible();
+    await expect(page.getByText("Du är utelåst från apparna")).toHaveCount(0);
+
+    await mock.appLock("2026-11-01T10:15:00Z");
+    await page.reload();
+    await expect(page.getByRole("alert").filter({ hasText: "Du är utelåst från apparna" })).toContainText(
+      "Spärren upphör 2026-11-01 11:15"
+    );
+  });
 });

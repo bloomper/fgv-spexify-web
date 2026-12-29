@@ -1,26 +1,43 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
+import { useCanDrag, useDragReorder } from "@/components/player/drag.client";
 import { formatDuration } from "@/components/player/lyrics";
 import { usePlayer } from "@/components/player/player-provider.client";
 import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
- * The play queue: jump to a track, move it or take it out.
+ * The play queue: jump to a track, move it, by dragging it or with its buttons, or take it out.
  */
 export function QueueList() {
   const t = useTranslations("Player");
   const player = usePlayer();
+  const canDrag = useCanDrag();
+  const reorder = useDragReorder(player.move);
 
   return (
     <ol className="space-y-1">
       {player.queue.map((track, i) => (
         <li
           key={`${track.id}-${i}`}
-          className="group/queue flex items-center gap-1"
+          className={cn("group/queue flex items-center gap-1", reorder.line(i))}
+          draggable={canDrag}
+          onDragStart={(event) => {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", track.title);
+            reorder.start(i);
+          }}
+          onDragEnd={reorder.end}
+          {...reorder.props(i)}
         >
+          {canDrag && (
+            <GripVertical
+              className="text-muted-foreground size-4 shrink-0 cursor-grab"
+              aria-hidden
+            />
+          )}
           <button
             type="button"
             onClick={() => player.jump(i)}

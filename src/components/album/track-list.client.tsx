@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -34,7 +35,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@bloomper/fgv-web-ui/ui/dropdown-menu";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/context-menu.client";
 import { CoverImage } from "@/components/album/cover-image.client";
+import {
+  endTrackDrag,
+  startTrackDrag,
+  useCanDrag,
+  useDragReorder,
+  useTrackDrop,
+} from "@/components/player/drag.client";
 import { playedSince, type PlayerTrack, usePlayer } from "@/components/player/player-provider.client";
 import { formatDuration } from "@/components/player/lyrics";
 import {
@@ -188,13 +197,96 @@ function TrackSubtitle({ track, showAlbum }: { track: TrackRow; showAlbum?: bool
   ));
 }
 
+/** One place in the {@link DropTray}. */
+function DropTarget({
+  icon,
+  onDrop,
+  children,
+}: {
+  icon: React.ReactNode;
+  onDrop: (track: PlayerTrack) => void;
+  children: React.ReactNode;
+}) {
+  const drop = useTrackDrop(onDrop);
+
+  return (
+    <li
+      className={cn(
+        "bg-secondary flex max-w-60 items-center gap-2 rounded-md border border-dashed px-4 py-3 text-sm font-medium [&_svg]:size-4 [&_svg]:shrink-0",
+        drop.over && "border-primary bg-primary text-primary-foreground border-solid"
+      )}
+      {...drop.props}
+    >
+      {icon}
+      <span className="truncate">{children}</span>
+    </li>
+  );
+}
+
+/**
+ * Where a dragged track can be dropped, shown above the player while it is dragged: the queue and the user's own
+ * playlists, or a new one. Only for the pointer; the track's menu does the same.
+ */
+function DropTray({
+  track,
+  playlists,
+  onPlaylist,
+}: {
+  track: TrackRow;
+  playlists: Props["playlists"];
+  onPlaylist: (track: PlayerTrack, playlistId: string | null) => void;
+}) {
+  const t = useTranslations("Album");
+  const player = usePlayer();
+
+  return createPortal(
+    <div
+      aria-hidden
+      data-testid="drop-tray"
+      className="bg-background/95 fixed inset-x-0 bottom-[var(--player-height,0px)] z-40 border-t p-3 shadow-lg backdrop-blur"
+    >
+      <ul className="flex max-h-40 flex-wrap justify-center gap-2 overflow-y-auto">
+        {canPlay(track) && (
+          <DropTarget
+            icon={<ListEnd />}
+            onDrop={(dropped) => player.enqueue([dropped])}
+          >
+            {t("addToQueue")}
+          </DropTarget>
+        )}
+        {track.navidromeId && (
+          <>
+            {playlists.map((playlist) => (
+              <DropTarget
+                key={playlist.id}
+                icon={<ListPlus />}
+                onDrop={(dropped) => onPlaylist(dropped, playlist.id)}
+              >
+                {playlist.name}
+              </DropTarget>
+            ))}
+            <DropTarget
+              icon={<ListPlus />}
+              onDrop={(dropped) => onPlaylist(dropped, null)}
+            >
+              {t("newPlaylist")}
+            </DropTarget>
+          </>
+        )}
+      </ul>
+    </div>,
+    document.body
+  );
+}
+
 /** How many playlists the track menu lists; the rest are chosen in a dialog that can be searched. */
 const MENU_PLAYLISTS = 5;
 
 /**
  * Tracks with play buttons, likes, ratings, downloads, playlists and links to Spexflix. Stars, playlists and play counts live in
  * Navidrome, so they work only for published tracks, which Navidrome knows. Hovering a row shows a play button in
- * place of its number.
+ * place of its number. A row's "…" menu also opens on right click or a long press, and a row can be dragged to the
+ * queue and to playlists ({@link DropTray}), and in the user's own playlist to another place in it.
  */
 export function TrackList({
   tracks,
@@ -323,7 +415,11 @@ export function TrackList({
     });
   };
 
-  const addTo = async (track: TrackRow, playlistId: string | null) => {
+  const canDrag = useCanDrag();
+  const [dragged, setDragged] = useState<TrackRow | null>(null);
+  const reorder = useDragReorder(moveInPlaylist);
+
+  const addTo = async (track: PlayerTrack, playlistId: string | null) => {
     if (!track.navidromeId) {
       return;
     }
@@ -365,409 +461,456 @@ export function TrackList({
   };
 
   return (
-    <ol className="divide-y rounded-lg border">
-      {tracks.map((track, i) => {
-        const isCurrent = player.current?.id === track.id;
-        const playIndex = playable.indexOf(track);
-        const newDisc = discs && (i === 0 || tracks[i - 1].discNumber !== track.discNumber);
-        const { playCount, played } = playsOf(track);
-
-        return (
-          <React.Fragment key={track.id}>
-            {newDisc && (
-              <li className="bg-muted/50 text-muted-foreground px-3 py-1.5 text-xs font-medium">
-                {t("disc", { number: track.discNumber })}
-              </li>
-            )}
-            <li
-              ref={track.id === focused ? focusedRow : undefined}
-              data-focused={track.id === focused || undefined}
-              className={cn(
-                "group/track hover:bg-muted/50 flex scroll-mt-20 items-center gap-2 px-2 py-2 sm:gap-3 sm:px-3",
-                track.id === focused && "ring-primary bg-primary/5 ring-2 ring-inset",
-                isCurrent && "bg-accent hover:bg-accent"
-              )}
-            >
-              {ranked && (
-                <span className="text-muted-foreground w-6 shrink-0 text-right text-sm font-semibold tabular-nums">
-                  {i + 1}
-                </span>
-              )}
-              {showAlbum ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="relative size-10 shrink-0 overflow-hidden p-0"
-                  disabled={!canPlay(track)}
-                  aria-label={
-                    isCurrent && player.playing ? t("pause", { title: track.title }) : t("play", { title: track.title })
-                  }
-                  onClick={() => (isCurrent ? player.toggle() : player.playQueue(playable, playIndex))}
+    <>
+      <ol className="divide-y rounded-lg border">
+        {tracks.map((track, i) => {
+          const isCurrent = player.current?.id === track.id;
+          const playIndex = playable.indexOf(track);
+          const newDisc = discs && (i === 0 || tracks[i - 1].discNumber !== track.discNumber);
+          const { playCount, played } = playsOf(track);
+          const draggable = canDrag && (canPlay(track) || Boolean(track.navidromeId));
+          // The same in the "…" menu and in the one that opens on right click or a long press
+          const menu = (
+            <>
+              <DropdownMenuItem
+                onClick={() => player.playNext([track])}
+                disabled={!canPlay(track)}
+              >
+                <ListStart />
+                {t("playNext")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => player.enqueue([track])}
+                disabled={!canPlay(track)}
+              >
+                <ListEnd />
+                {t("addToQueue")}
+              </DropdownMenuItem>
+              {track.listed && canPlay(track) && (
+                <DropdownMenuItem
+                  onClick={() => radio.start({ trackId: track.id })}
+                  disabled={radio.pending}
                 >
-                  <CoverImage
-                    albumId={track.albumId}
-                    title=""
-                    className="size-10 rounded"
-                  />
-                  <span
-                    className={cn(
-                      "absolute inset-0 flex items-center justify-center rounded bg-black/50 text-white",
-                      isCurrent ? "flex" : "hidden group-focus-within/track:flex group-hover/track:flex"
-                    )}
-                    data-testid="hover-play"
-                  >
-                    {isCurrent && player.playing ? <Pause /> : <Play />}
-                  </span>
-                </Button>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-10 shrink-0"
-                  disabled={!canPlay(track)}
-                  aria-label={
-                    isCurrent && player.playing ? t("pause", { title: track.title }) : t("play", { title: track.title })
-                  }
-                  onClick={() => (isCurrent ? player.toggle() : player.playQueue(playable, playIndex))}
-                >
-                  {isCurrent && player.playing ? (
-                    <Pause />
-                  ) : isCurrent || !canPlay(track) ? (
-                    isCurrent ? (
-                      <Play />
-                    ) : (
-                      <span className="text-muted-foreground text-sm tabular-nums">{track.trackNumber}</span>
-                    )
-                  ) : (
-                    <>
-                      <span className="text-muted-foreground text-sm tabular-nums group-focus-within/track:hidden group-hover/track:hidden">
-                        {track.trackNumber}
-                      </span>
-                      <Play
-                        className="hidden group-focus-within/track:block group-hover/track:block"
-                        data-testid="hover-play"
-                      />
-                    </>
-                  )}
-                </Button>
+                  <Radio />
+                  {t("startRadio")}
+                </DropdownMenuItem>
               )}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  {track.numberKind && (
-                    <NumberKindIcon
-                      kind={track.numberKind}
-                      locale={locale}
-                    />
-                  )}
-                  <span className="truncate text-sm font-medium">{track.title}</span>
-                  {unpublished(track) && <Badge variant="outline">{t("unpublished")}</Badge>}
-                  {!track.hasAudio && <Badge variant="secondary">{t("noAudio")}</Badge>}
-                  {track.fileMissing && <Badge variant="destructive">{t("fileMissing")}</Badge>}
-                </div>
-                <div className="text-muted-foreground truncate text-xs">
-                  <TrackSubtitle
-                    track={track}
-                    showAlbum={showAlbum}
-                  />
-                </div>
-                {track.navidromeId && track.rating === undefined && (
-                  <AverageRating
-                    average={track.averageRating}
-                    count={track.ratingCount}
-                    className="hidden sm:inline-flex"
-                  />
-                )}
-                {track.navidromeId && (
-                  <div className="flex items-center gap-2 sm:hidden">
-                    <RatingStars value={ratingOf(track)} />
-                    <AverageRating
-                      average={track.averageRating}
-                      count={track.ratingCount}
+              {track.navidromeId && (
+                <>
+                  <DropdownMenuSeparator className="sm:hidden" />
+                  <div className="flex items-center justify-between gap-3 px-2 py-1 text-sm sm:hidden">
+                    <span>{t("rateTrack")}</span>
+                    <RatingInput
+                      value={ratingOf(track)}
+                      onChange={(rating) => rate(track, rating)}
+                      label={t("rate", { title: track.title })}
                     />
                   </div>
-                )}
-                {track.spexipediaUrl && (
-                  <div className="mt-1">
+                  <DropdownMenuSeparator />
+                  {playlists.slice(0, MENU_PLAYLISTS).map((playlist) => (
+                    <DropdownMenuItem
+                      key={playlist.id}
+                      onClick={() => void addTo(track, playlist.id)}
+                    >
+                      <ListPlus />
+                      {t("addToPlaylist", { name: playlist.name })}
+                    </DropdownMenuItem>
+                  ))}
+                  {playlists.length > MENU_PLAYLISTS && (
+                    <DropdownMenuItem onClick={() => void chooseAndAdd(track)}>
+                      <ListPlus />
+                      {t("morePlaylists")}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={() => void addTo(track, null)}>
+                    <ListPlus />
+                    {t("newPlaylist")}
+                  </DropdownMenuItem>
+                </>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                render={
+                  <a
+                    href={`/api/download/track/${track.id}`}
+                    download
+                    data-umami-event="track-download"
+                  />
+                }
+                disabled={!canPlay(track)}
+              >
+                <Download />
+                {t("download")}
+              </DropdownMenuItem>
+              {playlistId && (
+                <DropdownMenuItem
+                  onClick={() =>
+                    startTransition(async () => {
+                      const result = await removeFromPlaylistAction(playlistId, i);
+
+                      if (!result.ok) {
+                        toast.error(result.message);
+                      }
+                    })
+                  }
+                >
+                  <X />
+                  {t("removeFromPlaylist")}
+                </DropdownMenuItem>
+              )}
+              {playlistId && i > 0 && (
+                <DropdownMenuItem onClick={() => moveInPlaylist(i, i - 1)}>
+                  <ArrowUp />
+                  {t("moveUp")}
+                </DropdownMenuItem>
+              )}
+              {playlistId && i < tracks.length - 1 && (
+                <DropdownMenuItem onClick={() => moveInPlaylist(i, i + 1)}>
+                  <ArrowDown />
+                  {t("moveDown")}
+                </DropdownMenuItem>
+              )}
+              {showAlbum && (
+                <DropdownMenuItem render={<Link href={`/albums/${track.albumId}`} />}>
+                  {t("goToAlbum")}
+                </DropdownMenuItem>
+              )}
+              {(track.melody || performersOf(track).length > 0) && <DropdownMenuSeparator />}
+              {track.melody && (
+                <DropdownMenuItem render={<Link href={creditHref("MELODY", track.melody.trim())} />}>
+                  <Music />
+                  {t("goToMelody")}
+                </DropdownMenuItem>
+              )}
+              {performersOf(track)
+                .slice(0, 3)
+                .map((person) => (
+                  <DropdownMenuItem
+                    key={person.spexareId ?? `name:${person.name}`}
+                    render={<Link href={personHref("PERFORMER", person)} />}
+                  >
+                    <MicVocal />
+                    {t("goToCredit", { name: person.name ?? "" })}
+                  </DropdownMenuItem>
+                ))}
+              {track.spexipediaUrl && (
+                <DropdownMenuItem
+                  render={
                     <a
                       href={track.spexipediaUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-link hover:text-link/80 inline-flex items-center gap-1 text-xs"
-                    >
-                      <BookOpenText className="size-3.5" />
-                      {t("inSpexipedia")}
-                    </a>
-                  </div>
-                )}
-                {track.sheetMusicUrl && (
-                  <div className="mt-1">
+                    />
+                  }
+                >
+                  <BookOpenText />
+                  {t("inSpexipedia")}
+                </DropdownMenuItem>
+              )}
+              {track.sheetMusicUrl && (
+                <DropdownMenuItem
+                  render={
                     <a
                       href={track.sheetMusicUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-link hover:text-link/80 inline-flex items-center gap-1 text-xs"
-                    >
-                      <FileMusic className="size-3.5" />
-                      {t("sheetMusicInArchive")}
-                    </a>
-                  </div>
-                )}
-                {spexflixUrl && track.videoLinks && track.videoLinks.length > 0 && (
-                  <div className="mt-1 flex flex-wrap gap-2">
-                    {track.videoLinks.map((link) => (
-                      <a
-                        key={`${link.videoId}-${link.startSeconds}`}
-                        href={`${spexflixUrl}/videos/${link.videoId}?t=${link.startSeconds}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-link hover:text-link/80 inline-flex items-center gap-1 text-xs"
-                      >
-                        <Film className="size-3.5" />
-                        {t("watchInSpexflix", { video: link.videoTitle })}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {track.navidromeId && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0"
-                  onClick={() => toggleStar(track)}
-                  aria-pressed={starred.has(track.navidromeId)}
-                  aria-label={
-                    starred.has(track.navidromeId)
-                      ? t("unstar", { title: track.title })
-                      : t("star", { title: track.title })
-                  }
-                >
-                  <Heart className={cn(starred.has(track.navidromeId) && "fill-current text-rose-500")} />
-                </Button>
-              )}
-              {track.navidromeId && track.rating !== undefined && (
-                <span className="hidden shrink-0 flex-col items-end gap-0.5 sm:flex">
-                  <RatingInput
-                    value={ratingOf(track)}
-                    onChange={(rating) => rate(track, rating)}
-                    label={t("rate", { title: track.title })}
-                  />
-                  <AverageRating
-                    average={track.averageRating}
-                    count={track.ratingCount}
-                  />
-                </span>
-              )}
-              {stats && (
-                <span className="text-muted-foreground w-24 shrink-0 text-right text-xs tabular-nums">
-                  {stats[track.id]}
-                </span>
-              )}
-              {/* A top list says everyone's number; the user's own count beside it would read as a contradiction */}
-              {playCount !== undefined && !stats && (
-                <span
-                  className="text-muted-foreground hidden w-28 shrink-0 text-right text-xs tabular-nums lg:block"
-                  title={played ? t("lastPlayed", { date: formatDate(played) ?? "" }) : undefined}
-                >
-                  {playCount > 0 ? (
-                    <>
-                      <span className="block">{t("plays", { count: playCount })}</span>
-                      {played && <span className="block">{formatDate(played)}</span>}
-                    </>
-                  ) : (
-                    <span className="block">{t("neverPlayed")}</span>
-                  )}
-                </span>
-              )}
-              <span className="text-muted-foreground hidden w-12 shrink-0 text-right text-xs tabular-nums sm:block">
-                {formatDuration(track.durationMs / 1000)}
-              </span>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="shrink-0"
-                      aria-label={t("more", { title: track.title })}
                     />
                   }
                 >
-                  <MoreHorizontal />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                  <FileMusic />
+                  {t("sheetMusicInArchive")}
+                </DropdownMenuItem>
+              )}
+              {spexflixUrl &&
+                track.videoLinks?.map((link) => (
                   <DropdownMenuItem
-                    onClick={() => player.playNext([track])}
-                    disabled={!canPlay(track)}
-                  >
-                    <ListStart />
-                    {t("playNext")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => player.enqueue([track])}
-                    disabled={!canPlay(track)}
-                  >
-                    <ListEnd />
-                    {t("addToQueue")}
-                  </DropdownMenuItem>
-                  {track.listed && canPlay(track) && (
-                    <DropdownMenuItem
-                      onClick={() => radio.start({ trackId: track.id })}
-                      disabled={radio.pending}
-                    >
-                      <Radio />
-                      {t("startRadio")}
-                    </DropdownMenuItem>
-                  )}
-                  {track.navidromeId && (
-                    <>
-                      <DropdownMenuSeparator className="sm:hidden" />
-                      <div className="flex items-center justify-between gap-3 px-2 py-1 text-sm sm:hidden">
-                        <span>{t("rateTrack")}</span>
-                        <RatingInput
-                          value={ratingOf(track)}
-                          onChange={(rating) => rate(track, rating)}
-                          label={t("rate", { title: track.title })}
-                        />
-                      </div>
-                      <DropdownMenuSeparator />
-                      {playlists.slice(0, MENU_PLAYLISTS).map((playlist) => (
-                        <DropdownMenuItem
-                          key={playlist.id}
-                          onClick={() => void addTo(track, playlist.id)}
-                        >
-                          <ListPlus />
-                          {t("addToPlaylist", { name: playlist.name })}
-                        </DropdownMenuItem>
-                      ))}
-                      {playlists.length > MENU_PLAYLISTS && (
-                        <DropdownMenuItem onClick={() => void chooseAndAdd(track)}>
-                          <ListPlus />
-                          {t("morePlaylists")}
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem onClick={() => void addTo(track, null)}>
-                        <ListPlus />
-                        {t("newPlaylist")}
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
+                    key={`${link.videoId}-${link.startSeconds}`}
                     render={
                       <a
-                        href={`/api/download/track/${track.id}`}
-                        download
-                        data-umami-event="track-download"
+                        href={`${spexflixUrl}/videos/${link.videoId}?t=${link.startSeconds}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
                       />
                     }
-                    disabled={!canPlay(track)}
                   >
-                    <Download />
-                    {t("download")}
+                    <Film />
+                    {t("watchInSpexflix", { video: link.videoTitle })}
                   </DropdownMenuItem>
-                  {playlistId && (
-                    <DropdownMenuItem
-                      onClick={() =>
-                        startTransition(async () => {
-                          const result = await removeFromPlaylistAction(playlistId, i);
+                ))}
+            </>
+          );
 
-                          if (!result.ok) {
-                            toast.error(result.message);
-                          }
-                        })
+          return (
+            <React.Fragment key={track.id}>
+              {newDisc && (
+                <li className="bg-muted/50 text-muted-foreground px-3 py-1.5 text-xs font-medium">
+                  {t("disc", { number: track.discNumber })}
+                </li>
+              )}
+              <ContextMenu>
+                <ContextMenuTrigger
+                  render={<li ref={track.id === focused ? focusedRow : undefined} />}
+                  data-focused={track.id === focused || undefined}
+                  className={cn(
+                    "group/track hover:bg-muted/50 flex scroll-mt-20 items-center gap-2 px-2 py-2 sm:gap-3 sm:px-3",
+                    track.id === focused && "ring-primary bg-primary/5 ring-2 ring-inset",
+                    isCurrent && "bg-accent hover:bg-accent",
+                    reorder.line(i)
+                  )}
+                  draggable={draggable}
+                  onDragStart={(event) => {
+                    // A link in the row is dragged as a link
+                    if ((event.target as Element).closest("a")) {
+                      return;
+                    }
+                    startTrackDrag(event, track, canPlay(track));
+                    // Not at once: Chrome ends a drag when the page changes under it as it starts
+                    setTimeout(() => {
+                      setDragged(track);
+                      if (playlistId) {
+                        reorder.start(i);
                       }
+                    });
+                  }}
+                  onDragEnd={() => {
+                    endTrackDrag();
+                    // After the start's own, also when the drag ended at once
+                    setTimeout(() => {
+                      setDragged(null);
+                      reorder.end();
+                    });
+                  }}
+                  {...(playlistId ? reorder.props(i) : {})}
+                >
+                  {ranked && (
+                    <span className="text-muted-foreground w-6 shrink-0 text-right text-sm font-semibold tabular-nums">
+                      {i + 1}
+                    </span>
+                  )}
+                  {showAlbum ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="relative size-10 shrink-0 overflow-hidden p-0"
+                      disabled={!canPlay(track)}
+                      aria-label={
+                        isCurrent && player.playing
+                          ? t("pause", { title: track.title })
+                          : t("play", { title: track.title })
+                      }
+                      onClick={() => (isCurrent ? player.toggle() : player.playQueue(playable, playIndex))}
                     >
-                      <X />
-                      {t("removeFromPlaylist")}
-                    </DropdownMenuItem>
-                  )}
-                  {playlistId && i > 0 && (
-                    <DropdownMenuItem onClick={() => moveInPlaylist(i, i - 1)}>
-                      <ArrowUp />
-                      {t("moveUp")}
-                    </DropdownMenuItem>
-                  )}
-                  {playlistId && i < tracks.length - 1 && (
-                    <DropdownMenuItem onClick={() => moveInPlaylist(i, i + 1)}>
-                      <ArrowDown />
-                      {t("moveDown")}
-                    </DropdownMenuItem>
-                  )}
-                  {showAlbum && (
-                    <DropdownMenuItem render={<Link href={`/albums/${track.albumId}`} />}>
-                      {t("goToAlbum")}
-                    </DropdownMenuItem>
-                  )}
-                  {(track.melody || performersOf(track).length > 0) && <DropdownMenuSeparator />}
-                  {track.melody && (
-                    <DropdownMenuItem render={<Link href={creditHref("MELODY", track.melody.trim())} />}>
-                      <Music />
-                      {t("goToMelody")}
-                    </DropdownMenuItem>
-                  )}
-                  {performersOf(track)
-                    .slice(0, 3)
-                    .map((person) => (
-                      <DropdownMenuItem
-                        key={person.spexareId ?? `name:${person.name}`}
-                        render={<Link href={personHref("PERFORMER", person)} />}
+                      <CoverImage
+                        albumId={track.albumId}
+                        title=""
+                        className="size-10 rounded"
+                      />
+                      <span
+                        className={cn(
+                          "absolute inset-0 flex items-center justify-center rounded bg-black/50 text-white",
+                          isCurrent ? "flex" : "hidden group-focus-within/track:flex group-hover/track:flex"
+                        )}
+                        data-testid="hover-play"
                       >
-                        <MicVocal />
-                        {t("goToCredit", { name: person.name ?? "" })}
-                      </DropdownMenuItem>
-                    ))}
-                  {track.spexipediaUrl && (
-                    <DropdownMenuItem
-                      render={
+                        {isCurrent && player.playing ? <Pause /> : <Play />}
+                      </span>
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-10 shrink-0"
+                      disabled={!canPlay(track)}
+                      aria-label={
+                        isCurrent && player.playing
+                          ? t("pause", { title: track.title })
+                          : t("play", { title: track.title })
+                      }
+                      onClick={() => (isCurrent ? player.toggle() : player.playQueue(playable, playIndex))}
+                    >
+                      {isCurrent && player.playing ? (
+                        <Pause />
+                      ) : isCurrent || !canPlay(track) ? (
+                        isCurrent ? (
+                          <Play />
+                        ) : (
+                          <span className="text-muted-foreground text-sm tabular-nums">{track.trackNumber}</span>
+                        )
+                      ) : (
+                        <>
+                          <span className="text-muted-foreground text-sm tabular-nums group-focus-within/track:hidden group-hover/track:hidden">
+                            {track.trackNumber}
+                          </span>
+                          <Play
+                            className="hidden group-focus-within/track:block group-hover/track:block"
+                            data-testid="hover-play"
+                          />
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      {track.numberKind && (
+                        <NumberKindIcon
+                          kind={track.numberKind}
+                          locale={locale}
+                        />
+                      )}
+                      <span className="truncate text-sm font-medium">{track.title}</span>
+                      {unpublished(track) && <Badge variant="outline">{t("unpublished")}</Badge>}
+                      {!track.hasAudio && <Badge variant="secondary">{t("noAudio")}</Badge>}
+                      {track.fileMissing && <Badge variant="destructive">{t("fileMissing")}</Badge>}
+                    </div>
+                    <div className="text-muted-foreground truncate text-xs">
+                      <TrackSubtitle
+                        track={track}
+                        showAlbum={showAlbum}
+                      />
+                    </div>
+                    {track.navidromeId && track.rating === undefined && (
+                      <AverageRating
+                        average={track.averageRating}
+                        count={track.ratingCount}
+                        className="hidden sm:inline-flex"
+                      />
+                    )}
+                    {track.navidromeId && (
+                      <div className="flex items-center gap-2 sm:hidden">
+                        <RatingStars value={ratingOf(track)} />
+                        <AverageRating
+                          average={track.averageRating}
+                          count={track.ratingCount}
+                        />
+                      </div>
+                    )}
+                    {track.spexipediaUrl && (
+                      <div className="mt-1">
                         <a
                           href={track.spexipediaUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                        />
-                      }
-                    >
-                      <BookOpenText />
-                      {t("inSpexipedia")}
-                    </DropdownMenuItem>
-                  )}
-                  {track.sheetMusicUrl && (
-                    <DropdownMenuItem
-                      render={
+                          className="text-link hover:text-link/80 inline-flex items-center gap-1 text-xs"
+                        >
+                          <BookOpenText className="size-3.5" />
+                          {t("inSpexipedia")}
+                        </a>
+                      </div>
+                    )}
+                    {track.sheetMusicUrl && (
+                      <div className="mt-1">
                         <a
                           href={track.sheetMusicUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                        />
-                      }
-                    >
-                      <FileMusic />
-                      {t("sheetMusicInArchive")}
-                    </DropdownMenuItem>
-                  )}
-                  {spexflixUrl &&
-                    track.videoLinks?.map((link) => (
-                      <DropdownMenuItem
-                        key={`${link.videoId}-${link.startSeconds}`}
-                        render={
+                          className="text-link hover:text-link/80 inline-flex items-center gap-1 text-xs"
+                        >
+                          <FileMusic className="size-3.5" />
+                          {t("sheetMusicInArchive")}
+                        </a>
+                      </div>
+                    )}
+                    {spexflixUrl && track.videoLinks && track.videoLinks.length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-2">
+                        {track.videoLinks.map((link) => (
                           <a
+                            key={`${link.videoId}-${link.startSeconds}`}
                             href={`${spexflixUrl}/videos/${link.videoId}?t=${link.startSeconds}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                          />
-                        }
-                      >
-                        <Film />
-                        {t("watchInSpexflix", { video: link.videoTitle })}
-                      </DropdownMenuItem>
-                    ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </li>
-          </React.Fragment>
-        );
-      })}
-    </ol>
+                            className="text-link hover:text-link/80 inline-flex items-center gap-1 text-xs"
+                          >
+                            <Film className="size-3.5" />
+                            {t("watchInSpexflix", { video: link.videoTitle })}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {track.navidromeId && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="shrink-0"
+                      onClick={() => toggleStar(track)}
+                      aria-pressed={starred.has(track.navidromeId)}
+                      aria-label={
+                        starred.has(track.navidromeId)
+                          ? t("unstar", { title: track.title })
+                          : t("star", { title: track.title })
+                      }
+                    >
+                      <Heart className={cn(starred.has(track.navidromeId) && "fill-current text-rose-500")} />
+                    </Button>
+                  )}
+                  {track.navidromeId && track.rating !== undefined && (
+                    <span className="hidden shrink-0 flex-col items-end gap-0.5 sm:flex">
+                      <RatingInput
+                        value={ratingOf(track)}
+                        onChange={(rating) => rate(track, rating)}
+                        label={t("rate", { title: track.title })}
+                      />
+                      <AverageRating
+                        average={track.averageRating}
+                        count={track.ratingCount}
+                      />
+                    </span>
+                  )}
+                  {stats && (
+                    <span className="text-muted-foreground w-24 shrink-0 text-right text-xs tabular-nums">
+                      {stats[track.id]}
+                    </span>
+                  )}
+                  {/* A top list says everyone's number; the user's own count beside it would read as a contradiction */}
+                  {playCount !== undefined && !stats && (
+                    <span
+                      className="text-muted-foreground hidden w-28 shrink-0 text-right text-xs tabular-nums lg:block"
+                      title={played ? t("lastPlayed", { date: formatDate(played) ?? "" }) : undefined}
+                    >
+                      {playCount > 0 ? (
+                        <>
+                          <span className="block">{t("plays", { count: playCount })}</span>
+                          {played && <span className="block">{formatDate(played)}</span>}
+                        </>
+                      ) : (
+                        <span className="block">{t("neverPlayed")}</span>
+                      )}
+                    </span>
+                  )}
+                  <span className="text-muted-foreground hidden w-12 shrink-0 text-right text-xs tabular-nums sm:block">
+                    {formatDuration(track.durationMs / 1000)}
+                  </span>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="shrink-0"
+                          aria-label={t("more", { title: track.title })}
+                        />
+                      }
+                    >
+                      <MoreHorizontal />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
+                  </DropdownMenu>
+                </ContextMenuTrigger>
+                <ContextMenuContent>{menu}</ContextMenuContent>
+              </ContextMenu>
+            </React.Fragment>
+          );
+        })}
+      </ol>
+      {/* Not on one's own playlist: it would cover the rows the track is moved among, and the player takes it anyway */}
+      {dragged && !playlistId && (
+        <DropTray
+          track={dragged}
+          playlists={playlists}
+          onPlaylist={(track, playlistId) => void addTo(track, playlistId)}
+        />
+      )}
+    </>
   );
 }
 

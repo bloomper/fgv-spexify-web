@@ -94,12 +94,21 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - **The two audio elements** are both listened to all the time and only the playing one counts (`listen` in
   `PlayerProvider`): the next track starts in the other element before React renders again, so a listener attached
   only to the active element misses its `play` event and its `durationchange`.
-- **Collections** (`/collections`, edited under `/manage/collections`, deleted by ADMIN) hold albums in an order of
-  their own, like Spexflix's collections of videos; the album page links to the ones it is in.
+- **Collections** (`/collections`, edited under `/manage/collections`) hold albums in an order of their own, like
+  Spexflix's collections of videos; the album page links to the ones it is in. Their page merges others into one and
+  splits one (`RestructureCollection`, as in Spexflix). One that was merged away or removed goes to the trash, where
+  editors restore it and ADMIN deletes it. The form starts over when the server sends other albums, or saving it would
+  undo a merge.
 - **Song lists from many albums** (`TrackList` with `showAlbum`: liked, playlists, search, credits, the top list) show
   the album's cover instead of the track number, which only means something on the album page; `ranked` numbers the
   rows and `stats` (by track id) shows what a top list ranks by. A track's "…" menu lists five playlists, most
   recently changed first, and offers the rest through `useDialogs().choose`, which can be searched.
+- **Context menu and dragging**: `TrackList` puts the same items in the "…" menu and in `ContextMenu`
+  (`src/components/context-menu.client.tsx`, Base UI's, since the shared package has none), which opens on right click
+  or a long press. Dragging is native HTML drag and drop, in `src/components/player/drag.client.ts`, and off on touch
+  screens (`useCanDrag`): a row dragged from a list shows the `DropTray` (the queue and the user's own playlists; not on
+  one's own playlist, whose rows it would cover), the player takes it too (`BottomDock`), and `useDragReorder` moves
+  rows in the queue and in one's own playlist. Everything dragging does is also in a menu or a button; keep it so.
 - **Credits** (`/credits/[kind]/[name]`) list the tracks of a performer, melody, original artist (the parentheses after
   the melody), lyricist or arranger. A track's `people` are its performers, lyrics authors and arrangers: spexare by
   id, shown by Spexregister's name (`CreditName`), others by name; `personHref` leads to
@@ -164,7 +173,8 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   `prompt`, from `DialogsProvider` in `@bloomper/fgv-web-ui/shell/dialogs`, which the `(app)` layout mounts). The e2e
   fixture `noNativeDialogs` fails any test that opens a native dialog; answer the app's own with
   `answerDialog`, which finds both the alert dialog of a confirmation and the plain one of a prompt.
-- **App passwords and API keys** (`/apps`) are shown once, right after they are created.
+- **App passwords and API keys** (`/apps`) are shown once, right after they are created. A user locked out of the apps
+  by failed logins is told so there, and until when (`appLoginLockedUntil`).
 - **The change log** (`ChangeLog` in `src/components/audit/change-log.tsx`) filters by kind, event, person (ADMIN),
   period and text through the address, links each change to its record, and `RecordHistory` shows an album's latest
   changes on its edit page. Record kinds and their pages are in `src/app/(app)/manage/audit/links.ts`.
@@ -226,7 +236,7 @@ component and their tests live in the package; each application only passes its 
 ## Testing
 
 - E2E specs per area (listening/watching, editing, uploads, trash and change log, admin, errors, language). The mock
-  backend keeps state per test (reset automatically) and implements tus; the `mock` fixture switches it: `spexregister(up)`, `navidrome(up)`, `plays({navidromeId: {playCount, played}})`, `playQueue(queue)`, `failNext(operation, classification)` and `state()`.
+  backend keeps state per test (reset automatically) and implements tus; the `mock` fixture switches it: `spexregister(up)`, `navidrome(up)`, `plays({navidromeId: {playCount, played}})`, `playQueue(queue)`, `appLock(until)`, `failNext(operation, classification)` and `state()`.
   `state()` lets a spec check what the web sent.
 - Call `hydrated(page, selector)` before `setInputFiles`: a file chosen before React hydrates the input is lost.
 - Unit tests in `__tests__/` beside the code. E2E specs in `e2e/`, one per area, with personas `admin`, `editor`,

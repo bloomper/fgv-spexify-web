@@ -8,9 +8,11 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { formatInstant } from "@/utils/format";
 import {
   deleteAlbumAction,
+  deleteCollectionAction,
   deleteTrackAction,
   emptyTrashAction,
   trashAlbumAction,
+  trashCollectionAction,
   trashTrackAction,
 } from "@/app/(app)/manage/actions.server";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
@@ -18,10 +20,23 @@ import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 
 type Item = { id: string; title: string; trashedAt?: string | null; detail?: string; albumId?: string };
 
+type Kind = "album" | "track" | "collection";
+
 /**
- * Trashed albums and tracks: editors restore, admins delete for good, which deletes the files.
+ * Trashed albums, tracks and collections: editors restore, admins delete for good, which deletes the files; a
+ * collection's albums stay.
  */
-export function TrashList({ albums, tracks, admin }: { albums: Item[]; tracks: Item[]; admin: boolean }) {
+export function TrashList({
+  albums,
+  tracks,
+  collections,
+  admin,
+}: {
+  albums: Item[];
+  tracks: Item[];
+  collections: Item[];
+  admin: boolean;
+}) {
   const t = useTranslations("Trash");
   const { confirm } = useDialogs();
   const router = useRouter();
@@ -37,7 +52,29 @@ export function TrashList({ albums, tracks, admin }: { albums: Item[]; tracks: I
       }
     });
 
-  const list = (items: Item[], kind: "album" | "track") => (
+  const restore = (item: Item, kind: Kind) => {
+    switch (kind) {
+      case "album":
+        return trashAlbumAction(item.id, false);
+      case "track":
+        return trashTrackAction(item.albumId!, item.id, false);
+      case "collection":
+        return trashCollectionAction(item.id, false);
+    }
+  };
+  const remove = (item: Item, kind: Kind) => {
+    switch (kind) {
+      case "album":
+        return deleteAlbumAction(item.id);
+      case "track":
+        return deleteTrackAction(item.id);
+      case "collection":
+        return deleteCollectionAction(item.id);
+    }
+  };
+
+  const isEmpty = albums.length === 0 && tracks.length === 0 && collections.length === 0;
+  const list = (items: Item[], kind: Kind) => (
     <ul className="divide-y rounded-lg border">
       {items.map((item) => (
         <li
@@ -56,11 +93,7 @@ export function TrashList({ albums, tracks, admin }: { albums: Item[]; tracks: I
             variant="outline"
             size="sm"
             disabled={pending}
-            onClick={() =>
-              run(() =>
-                kind === "album" ? trashAlbumAction(item.id, false) : trashTrackAction(item.albumId!, item.id, false)
-              )
-            }
+            onClick={() => run(() => restore(item, kind))}
           >
             {t("restore")}
           </Button>
@@ -72,12 +105,14 @@ export function TrashList({ albums, tracks, admin }: { albums: Item[]; tracks: I
               onClick={async () => {
                 if (
                   await confirm({
-                    title: t("confirmDelete", { title: item.title }),
+                    title: t(kind === "collection" ? "confirmDeleteCollection" : "confirmDelete", {
+                      title: item.title,
+                    }),
                     confirmLabel: t("delete"),
                     destructive: true,
                   })
                 ) {
-                  run(() => (kind === "album" ? deleteAlbumAction(item.id) : deleteTrackAction(item.id)));
+                  run(() => remove(item, kind));
                 }
               }}
             >
@@ -91,13 +126,13 @@ export function TrashList({ albums, tracks, admin }: { albums: Item[]; tracks: I
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      {albums.length === 0 && tracks.length === 0 && (
+      {isEmpty && (
         <DataEmpty
           title={t("empty")}
           description={null}
         />
       )}
-      {admin && (albums.length > 0 || tracks.length > 0) && (
+      {admin && !isEmpty && (
         <Button
           variant="destructive"
           disabled={pending}
@@ -118,8 +153,14 @@ export function TrashList({ albums, tracks, admin }: { albums: Item[]; tracks: I
       )}
       {tracks.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t("tracks")}</h2>
+          <h2 className="text-lg font-semibold">{t("trackHeading")}</h2>
           {list(tracks, "track")}
+        </section>
+      )}
+      {collections.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">{t("collections")}</h2>
+          {list(collections, "collection")}
         </section>
       )}
     </div>

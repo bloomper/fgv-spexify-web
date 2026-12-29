@@ -9,7 +9,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { CollectionForm, type CollectionAlbumOption } from "@/components/album/collection-form.client";
 import {
   createCollectionAction,
-  deleteCollectionAction,
+  trashCollectionAction,
   updateCollectionAction,
 } from "@/app/(app)/manage/actions.server";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
@@ -18,14 +18,13 @@ import { track } from "@bloomper/fgv-web-ui/shell/track";
 type Props = {
   collection?: { id: string; title: string; description?: string | null; albumIds: string[] };
   albums: CollectionAlbumOption[];
-  canDelete?: boolean;
 };
 
 /**
- * Creates a collection, or changes or (for ADMIN) deletes one. The new collection's form starts over after saving, as
+ * Creates a collection, or changes one or puts it in the trash. The new collection's form starts over after saving, as
  * Cache Components keep the page mounted.
  */
-export function CollectionEditor({ collection, albums, canDelete = false }: Props) {
+export function CollectionEditor({ collection, albums }: Props) {
   const t = useTranslations("Collections");
   const router = useRouter();
   const { confirm } = useDialogs();
@@ -34,7 +33,8 @@ export function CollectionEditor({ collection, albums, canDelete = false }: Prop
   return (
     <div className="space-y-6">
       <CollectionForm
-        key={generation}
+        // Merging and splitting change what the form shows: it starts over with the new albums, or saving would undo them
+        key={`${generation}:${collection?.description ?? ""}:${collection?.albumIds.join() ?? ""}`}
         albums={albums}
         submitLabel={collection ? t("save") : t("create")}
         initial={
@@ -66,22 +66,21 @@ export function CollectionEditor({ collection, albums, canDelete = false }: Prop
           return true;
         }}
       />
-      {collection && canDelete && (
+      {collection && (
         <Button
           variant="outline"
           onClick={async () => {
             if (
               !(await confirm({
-                title: t("confirmDelete"),
-                description: t("confirmDeleteText"),
-                confirmLabel: t("delete"),
-                destructive: true,
+                title: t("confirmTrash"),
+                description: t("confirmTrashText"),
+                confirmLabel: t("trash"),
               }))
             ) {
               return;
             }
 
-            const result = await deleteCollectionAction(collection.id);
+            const result = await trashCollectionAction(collection.id, true);
 
             if (result.ok) {
               router.push("/manage/collections");
@@ -91,7 +90,7 @@ export function CollectionEditor({ collection, albums, canDelete = false }: Prop
           }}
         >
           <Trash2 />
-          {t("delete")}
+          {t("trash")}
         </Button>
       )}
     </div>

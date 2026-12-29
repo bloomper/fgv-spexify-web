@@ -4,7 +4,7 @@ import * as React from "react";
 import { useId, useState, useTransition } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Copy, KeyRound, Smartphone } from "lucide-react";
+import { Copy, KeyRound, Lock, Smartphone } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
@@ -16,6 +16,7 @@ import {
   revokeApiKeyAction,
   revokeAppPasswordAction,
 } from "./actions.server";
+import { formatInstant } from "@/utils/format";
 import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 
@@ -58,16 +59,19 @@ function CopyField({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * App passwords and API keys: created with a name, shown once, listed with when they were last used, and revoked.
+ * App passwords and API keys: created with a name, shown once, listed with when they were last used, and revoked. A user
+ * whose username is locked out after too many failed logins from an app is told so, and until when.
  */
 export function AppsManager({
   serverUrl,
   username,
+  lockedUntil,
   passwords,
   apiKeys,
 }: {
   serverUrl: string;
   username: string;
+  lockedUntil?: string | null;
   passwords: Credential[];
   apiKeys: Credential[];
 }) {
@@ -126,6 +130,13 @@ export function AppsManager({
 
   return (
     <div className="space-y-8">
+      {lockedUntil && (
+        <Alert variant="destructive">
+          <Lock />
+          <AlertTitle>{t("locked")}</AlertTitle>
+          <AlertDescription>{t("lockedText", { until: formatInstant(lockedUntil) ?? "" })}</AlertDescription>
+        </Alert>
+      )}
       <section className="space-y-3 rounded-lg border p-4">
         <h2 className="text-lg font-semibold">{t("connect")}</h2>
         <p className="text-muted-foreground text-sm">{t("connectText")}</p>

@@ -32,6 +32,12 @@ export default async function TrashPage() {
             detail: track.albumTitle,
             albumId: track.albumId,
           }))}
+          collections={(trash?.collections ?? []).map((collection) => ({
+            id: collection.id,
+            title: collection.title,
+            trashedAt: collection.trashedAt,
+            detail: t("albumCount", { count: collection.albums.length }),
+          }))}
         />
       </Page>
     );
