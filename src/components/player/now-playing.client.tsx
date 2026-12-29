@@ -112,7 +112,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
           <Link
             href={`/albums/${current.albumId}`}
             onClick={onClose}
-            className="block truncate text-sm font-medium hover:underline"
+            className="hover:text-link block truncate text-sm font-medium"
           >
             {current.albumTitle}
           </Link>
@@ -319,7 +319,7 @@ function AboutTrack({ track, onNavigate }: { track: PlayerTrack; onNavigate: () 
         <Link
           href={kind === "MELODY" ? creditHref(kind, person.name ?? "") : personHref(kind, person)}
           onClick={onNavigate}
-          className="hover:underline"
+          className="hover:text-link"
         >
           <CreditName name={person.name ?? ""} />
         </Link>
@@ -343,7 +343,7 @@ function AboutTrack({ track, onNavigate }: { track: PlayerTrack; onNavigate: () 
         key="album"
         href={`/albums/${track.albumId}`}
         onClick={onNavigate}
-        className="hover:underline"
+        className="hover:text-link"
       >
         {track.albumTitle}
       </Link>,
