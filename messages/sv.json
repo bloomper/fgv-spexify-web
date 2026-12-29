@@ -622,7 +622,7 @@
     "selectAll": "Markera alla",
     "select": "Markera {label}",
     "publishSelected": "Publicera markerade ({count})",
-    "publishAll": "Publicera alla ({count})",
+    "publishAll": "Publicera alla opublicerade ({count})",
     "confirmAlbums": "Publicera {count} album?",
     "confirmAllAlbums": "Publicera alla {count, plural, =1 {# opublicerat album} other {# opublicerade album}}?",
     "confirmTracks": "Publicera {count, plural, =1 {# låt} other {# låtar}}?",

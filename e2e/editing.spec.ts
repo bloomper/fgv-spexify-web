@@ -145,7 +145,7 @@ test.describe("Editing an album", () => {
     await expect(page.getByRole("checkbox", { name: "Markera Opublicerat album" })).toHaveCount(0);
 
     // Kärleksduetten, and the album's own unpublished track, which now waits in a published album
-    await page.getByRole("button", { name: "Publicera alla (2)" }).click();
+    await page.getByRole("button", { name: "Publicera alla opublicerade (2)" }).click();
     await answerDialog(page, "Publicera");
     await expect(page.getByText("Inget att publicera.")).toBeVisible();
 
