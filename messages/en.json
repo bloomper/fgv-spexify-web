@@ -606,6 +606,7 @@
     "empty": "The trash is empty.",
     "albums": "Albums",
     "tracks": "{count, plural, =1 {# track} other {# tracks}}",
+    "trackHeading": "Tracks",
     "collections": "Collections",
     "albumCount": "{count, plural, =1 {# album} other {# albums}}",
     "trashedAt": "in the trash since {date}",

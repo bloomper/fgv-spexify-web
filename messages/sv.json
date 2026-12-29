@@ -606,6 +606,7 @@
     "empty": "Papperskorgen är tom.",
     "albums": "Album",
     "tracks": "{count, plural, =1 {# låt} other {# låtar}}",
+    "trackHeading": "Låtar",
     "collections": "Samlingar",
     "albumCount": "{count, plural, =1 {# album} other {# album}}",
     "trashedAt": "i papperskorgen sedan {date}",

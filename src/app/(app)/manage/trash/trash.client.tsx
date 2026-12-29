@@ -153,7 +153,7 @@ export function TrashList({
       )}
       {tracks.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t("tracks")}</h2>
+          <h2 className="text-lg font-semibold">{t("trackHeading")}</h2>
           {list(tracks, "track")}
         </section>
       )}
