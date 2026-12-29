@@ -14,6 +14,7 @@ const TrashQuery = graphql(`
         trash {
             albums { id title year trashedAt trackCount }
             tracks { id title albumId albumTitle trashedAt }
+            collections { id title trashedAt albums { id } }
         }
     }
 `);

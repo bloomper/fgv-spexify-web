@@ -169,6 +169,18 @@ const CollectionCreateMutation = graphql(
 const CollectionUpdateMutation = graphql(
   `mutation CollectionUpdate($id: ID!, $input: CollectionInput!) { collectionUpdate(id: $id, input: $input) { id } }`
 );
+const CollectionsMergeMutation = graphql(`
+    mutation CollectionsMerge($targetId: ID!, $sourceIds: [ID!]!) {
+        collectionsMerge(targetId: $targetId, sourceIds: $sourceIds) { collection { id } added trashed }
+    }
+`);
+const CollectionSplitMutation = graphql(`
+    mutation CollectionSplit($id: ID!, $albumIds: [ID!]!, $title: String!) {
+        collectionSplit(id: $id, albumIds: $albumIds, title: $title) { id }
+    }
+`);
+const CollectionTrashMutation = graphql(`mutation CollectionTrash($id: ID!) { collectionTrash(id: $id) { id } }`);
+const CollectionRestoreMutation = graphql(`mutation CollectionRestore($id: ID!) { collectionRestore(id: $id) { id } }`);
 const CollectionDeleteMutation = graphql(`mutation CollectionDelete($id: ID!) { collectionDelete(id: $id) }`);
 
 const AlbumMediaQuery = graphql(`
@@ -417,6 +429,13 @@ export async function collectionCreate(input: CollectionInput) {
 export async function collectionUpdate(id: string, input: CollectionInput) {
   return runMutation(CollectionUpdateMutation, { id, input });
 }
+
+export const collectionsMerge = (targetId: string, sourceIds: string[]) =>
+  runMutation(CollectionsMergeMutation, { targetId, sourceIds });
+export const collectionSplit = (id: string, albumIds: string[], title: string) =>
+  runMutation(CollectionSplitMutation, { id, albumIds, title });
+export const collectionTrash = (id: string) => runMutation(CollectionTrashMutation, { id });
+export const collectionRestore = (id: string) => runMutation(CollectionRestoreMutation, { id });
 
 export async function collectionDelete(id: string) {
   return runMutation(CollectionDeleteMutation, { id });

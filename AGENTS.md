@@ -94,8 +94,11 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - **The two audio elements** are both listened to all the time and only the playing one counts (`listen` in
   `PlayerProvider`): the next track starts in the other element before React renders again, so a listener attached
   only to the active element misses its `play` event and its `durationchange`.
-- **Collections** (`/collections`, edited under `/manage/collections`, deleted by ADMIN) hold albums in an order of
-  their own, like Spexflix's collections of videos; the album page links to the ones it is in.
+- **Collections** (`/collections`, edited under `/manage/collections`) hold albums in an order of their own, like
+  Spexflix's collections of videos; the album page links to the ones it is in. Their page merges others into one and
+  splits one (`RestructureCollection`, as in Spexflix). One that was merged away or removed goes to the trash, where
+  editors restore it and ADMIN deletes it. The form starts over when the server sends other albums, or saving it would
+  undo a merge.
 - **Song lists from many albums** (`TrackList` with `showAlbum`: liked, playlists, search, credits, the top list) show
   the album's cover instead of the track number, which only means something on the album page; `ranked` numbers the
   rows and `stats` (by track id) shows what a top list ranks by. A track's "…" menu lists five playlists, most

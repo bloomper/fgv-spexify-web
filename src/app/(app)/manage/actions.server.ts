@@ -14,6 +14,10 @@ import {
   albumUpdate,
   collectionCreate,
   collectionDelete,
+  collectionRestore,
+  collectionsMerge,
+  collectionSplit,
+  collectionTrash,
   collectionUpdate,
   searchMergeCandidates,
   searchSpex,
@@ -310,6 +314,7 @@ export async function emptyTrashAction(): Promise<ActionResult<null>> {
   return admin(async () => {
     await trashEmpty();
     changed();
+    collectionsChanged();
     return null;
   });
 }
@@ -317,6 +322,7 @@ export async function emptyTrashAction(): Promise<ActionResult<null>> {
 function collectionsChanged(id?: string) {
   revalidatePath("/collections");
   revalidatePath("/manage/collections");
+  revalidatePath("/manage/trash");
   if (id) {
     revalidatePath(`/collections/${id}`);
     revalidatePath(`/manage/collections/${id}`);
@@ -345,6 +351,53 @@ export async function updateCollectionAction(id: string, input: CollectionInput)
   return editor(async () => {
     await collectionUpdate(id, input);
     collectionsChanged(id);
+    return null;
+  });
+}
+
+export type CollectionMergeResult = { added: number; trashed: number };
+
+/** Merges the other collections into this one: their albums are added here, and they go to the trash. */
+export async function mergeCollectionsAction(
+  targetId: string,
+  sourceIds: string[]
+): Promise<ActionResult<CollectionMergeResult | undefined>> {
+  requireId(targetId);
+  sourceIds.forEach(requireId);
+  return editor(async () => {
+    const result = await collectionsMerge(targetId, sourceIds);
+
+    collectionsChanged(targetId);
+    sourceIds.forEach(collectionsChanged);
+    // The albums' pages list their collections
+    revalidatePath("/albums", "layout");
+    return result?.collectionsMerge;
+  });
+}
+
+/** Moves the albums into a new collection; returns its id. */
+export async function splitCollectionAction(
+  collectionId: string,
+  albumIds: string[],
+  title: string
+): Promise<ActionResult<string | undefined>> {
+  requireId(collectionId);
+  albumIds.forEach(requireId);
+  return editor(async () => {
+    const result = await collectionSplit(collectionId, albumIds, title.slice(0, 255));
+
+    collectionsChanged(collectionId);
+    revalidatePath("/albums", "layout");
+    return result?.collectionSplit.id;
+  });
+}
+
+export async function trashCollectionAction(id: string, trashed: boolean): Promise<ActionResult<null>> {
+  requireId(id);
+  return editor(async () => {
+    await (trashed ? collectionTrash(id) : collectionRestore(id));
+    collectionsChanged(id);
+    revalidatePath("/albums", "layout");
     return null;
   });
 }

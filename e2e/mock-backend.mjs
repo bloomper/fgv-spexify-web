@@ -339,6 +339,14 @@ const albumById = (id) => {
   }
   return album;
 };
+const collectionById = (id) => {
+  const collection = state.collections.find((candidate) => candidate.id === id);
+
+  if (!collection) {
+    throw new GraphQLError("NOT_FOUND", "Samlingen finns inte.");
+  }
+  return collection;
+};
 const trackById = (id) => {
   const found = state.tracks.find((candidate) => candidate.id === id);
 
@@ -482,15 +490,19 @@ const resolvers = {
             ...withCounts(persona, album),
             tracks: tracksOf(persona, id),
             collections: state.collections
-              .filter((collection) => collection.albumIds.includes(id))
+              .filter((collection) => !collection.trashedAt && collection.albumIds.includes(id))
               .map((collection) => ({ id: collection.id, title: collection.title })),
           }
         : null,
     };
   },
-  Collections: (persona) => ({ collections: state.collections.map((collection) => collectionOf(persona, collection)) }),
+  Collections: (persona) => ({
+    collections: state.collections
+      .filter((collection) => !collection.trashedAt)
+      .map((collection) => collectionOf(persona, collection)),
+  }),
   Collection: (persona, { id }) => {
-    const collection = state.collections.find((candidate) => candidate.id === id);
+    const collection = state.collections.find((candidate) => candidate.id === id && !candidate.trashedAt);
 
     return { collection: collection ? collectionOf(persona, collection) : null };
   },
@@ -502,6 +514,7 @@ const resolvers = {
       title: input.title,
       description: input.description ?? null,
       albumIds: input.albumIds,
+      trashedAt: null,
       createdAt: new Date().toISOString(),
       lastModifiedAt: null,
     };
@@ -523,8 +536,56 @@ const resolvers = {
     });
     return { collectionUpdate: { id } };
   },
+  CollectionsMerge: (persona, { targetId, sourceIds }) => {
+    requireEditor(persona);
+
+    const target = collectionById(targetId);
+    const sources = sourceIds.map(collectionById);
+    const before = target.albumIds.length;
+
+    sources.forEach((source) => {
+      target.albumIds = [...new Set([...target.albumIds, ...source.albumIds])];
+      source.trashedAt = new Date().toISOString();
+    });
+    return {
+      collectionsMerge: {
+        collection: { id: targetId },
+        added: target.albumIds.length - before,
+        trashed: sources.length,
+      },
+    };
+  },
+  CollectionSplit: (persona, { id, albumIds, title }) => {
+    requireEditor(persona);
+
+    const source = collectionById(id);
+    const created = {
+      ...source,
+      id: uuidOf(state.nextId++),
+      title,
+      description: null,
+      albumIds: source.albumIds.filter((albumId) => albumIds.includes(albumId)),
+    };
+
+    source.albumIds = source.albumIds.filter((albumId) => !albumIds.includes(albumId));
+    state.collections.push(created);
+    return { collectionSplit: { id: created.id } };
+  },
+  CollectionTrash: (persona, { id }) => {
+    requireEditor(persona);
+    collectionById(id).trashedAt = new Date().toISOString();
+    return { collectionTrash: { id } };
+  },
+  CollectionRestore: (persona, { id }) => {
+    requireEditor(persona);
+    collectionById(id).trashedAt = null;
+    return { collectionRestore: { id } };
+  },
   CollectionDelete: (persona, { id }) => {
     requireAdmin(persona);
+    if (!collectionById(id).trashedAt) {
+      throw new GraphQLError("BAD_REQUEST", "Bara samlingar i papperskorgen kan raderas.");
+    }
     state.collections = state.collections.filter((candidate) => candidate.id !== id);
     return { collectionDelete: null };
   },
@@ -913,6 +974,7 @@ const resolvers = {
 
     state.albums = state.albums.filter((album) => !trashedAlbums.has(album.id));
     state.tracks = state.tracks.filter((t) => !t.trashedAt && !trashedAlbums.has(t.albumId));
+    state.collections = state.collections.filter((collection) => !collection.trashedAt);
     return { trashEmpty: null };
   },
   Trash: (persona) => {
@@ -928,6 +990,9 @@ const resolvers = {
           trackCount: state.tracks.filter((t) => t.albumId === album.id).length,
         })),
         tracks: state.tracks.filter((t) => t.trashedAt && !trashedAlbums.some((album) => album.id === t.albumId)),
+        collections: state.collections
+          .filter((collection) => collection.trashedAt)
+          .map((collection) => collectionOf(persona, collection)),
       },
     };
   },
