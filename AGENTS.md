@@ -173,7 +173,8 @@ The theme, the shadcn components and the application shell come from `@bloomper/
   `prompt`, from `DialogsProvider` in `@bloomper/fgv-web-ui/shell/dialogs`, which the `(app)` layout mounts). The e2e
   fixture `noNativeDialogs` fails any test that opens a native dialog; answer the app's own with
   `answerDialog`, which finds both the alert dialog of a confirmation and the plain one of a prompt.
-- **App passwords and API keys** (`/apps`) are shown once, right after they are created.
+- **App passwords and API keys** (`/apps`) are shown once, right after they are created. A user locked out of the apps
+  by failed logins is told so there, and until when (`appLoginLockedUntil`).
 - **The change log** (`ChangeLog` in `src/components/audit/change-log.tsx`) filters by kind, event, person (ADMIN),
   period and text through the address, links each change to its record, and `RecordHistory` shows an album's latest
   changes on its edit page. Record kinds and their pages are in `src/app/(app)/manage/audit/links.ts`.
@@ -235,7 +236,7 @@ component and their tests live in the package; each application only passes its 
 ## Testing
 
 - E2E specs per area (listening/watching, editing, uploads, trash and change log, admin, errors, language). The mock
-  backend keeps state per test (reset automatically) and implements tus; the `mock` fixture switches it: `spexregister(up)`, `navidrome(up)`, `plays({navidromeId: {playCount, played}})`, `playQueue(queue)`, `failNext(operation, classification)` and `state()`.
+  backend keeps state per test (reset automatically) and implements tus; the `mock` fixture switches it: `spexregister(up)`, `navidrome(up)`, `plays({navidromeId: {playCount, played}})`, `playQueue(queue)`, `appLock(until)`, `failNext(operation, classification)` and `state()`.
   `state()` lets a spec check what the web sent.
 - Call `hydrated(page, selector)` before `setInputFiles`: a file chosen before React hydrates the input is lost.
 - Unit tests in `__tests__/` beside the code. E2E specs in `e2e/`, one per area, with personas `admin`, `editor`,

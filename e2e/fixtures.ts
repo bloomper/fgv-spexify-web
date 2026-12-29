@@ -72,6 +72,9 @@ export const test = base.extend<{
       playQueue: async (playQueue: { ids: string[]; current: string | null; position: number } | null) => {
         await request.post(`${MOCK_URL}/__playQueue`, { data: { playQueue } });
       },
+      appLock: async (until: string | null) => {
+        await request.post(`${MOCK_URL}/__appLock`, { data: { until } });
+      },
       failNext: async (operation: string, classification: string) => {
         await request.post(`${MOCK_URL}/__fail`, { data: { operation, classification } });
       },
@@ -114,6 +117,8 @@ type Mock = {
   plays: (plays: Record<string, { playCount: number; played: string }>) => Promise<void>;
   /** Sets the play queue the listener's apps saved in Navidrome; null for none. */
   playQueue: (playQueue: { ids: string[]; current: string | null; position: number } | null) => Promise<void>;
+  /** Locks the listener's username out of the apps until the instant; null lifts it. */
+  appLock: (until: string | null) => Promise<void>;
   /** Makes the next call of a GraphQL operation, e.g. "AlbumUpdate", fail with the classification, e.g. "CONFLICT". */
   failNext: (operation: string, classification: string) => Promise<void>;
   /** What the backend holds, for checking what the web sent. */

@@ -441,6 +441,8 @@
     "connectText": "Enter the server address and your username in the app, and an app password you create below.",
     "server": "Server",
     "username": "Username",
+    "locked": "You are locked out of the apps",
+    "lockedText": "There have been too many failed attempts to log in with your username. The lock-out ends {until}. Correct the password in the app before then.",
     "copy": "Copy {what}",
     "copied": "Copied",
     "passwords": "App passwords",

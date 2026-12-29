@@ -14,7 +14,7 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n    query Apps {\n        me { username displayName }\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n": typeof types.AppsDocument,
+    "\n    query Apps {\n        me { username displayName }\n        appLoginLockedUntil\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n": typeof types.AppsDocument,
     "\n    mutation AppPasswordCreate($name: String!) {\n        appPasswordCreate(name: $name) { password username appPassword { id name } }\n    }\n": typeof types.AppPasswordCreateDocument,
     "\n    mutation AppPasswordRevoke($id: ID!) { appPasswordRevoke(id: $id) }\n": typeof types.AppPasswordRevokeDocument,
     "\n    mutation ApiKeyCreate($name: String!) { apiKeyCreate(name: $name) { key apiKey { id name } } }\n": typeof types.ApiKeyCreateDocument,
@@ -103,7 +103,7 @@ type Documents = {
     "\n    mutation ScoreAlign($trackId: ID!, $fileId: ID!) {\n        scoreAlign(trackId: $trackId, fileId: $fileId) { ...ScoreSyncFields }\n    }\n": typeof types.ScoreAlignDocument,
 };
 const documents: Documents = {
-    "\n    query Apps {\n        me { username displayName }\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n": types.AppsDocument,
+    "\n    query Apps {\n        me { username displayName }\n        appLoginLockedUntil\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n": types.AppsDocument,
     "\n    mutation AppPasswordCreate($name: String!) {\n        appPasswordCreate(name: $name) { password username appPassword { id name } }\n    }\n": types.AppPasswordCreateDocument,
     "\n    mutation AppPasswordRevoke($id: ID!) { appPasswordRevoke(id: $id) }\n": types.AppPasswordRevokeDocument,
     "\n    mutation ApiKeyCreate($name: String!) { apiKeyCreate(name: $name) { key apiKey { id name } } }\n": types.ApiKeyCreateDocument,
@@ -209,7 +209,7 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query Apps {\n        me { username displayName }\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n"): (typeof documents)["\n    query Apps {\n        me { username displayName }\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n"];
+export function graphql(source: "\n    query Apps {\n        me { username displayName }\n        appLoginLockedUntil\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n"): (typeof documents)["\n    query Apps {\n        me { username displayName }\n        appLoginLockedUntil\n        appPasswords { id name createdAt lastUsedAt expiresAt expired }\n        apiKeys { id name createdAt lastUsedAt }\n        settings { appPasswordExpiryMonths }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

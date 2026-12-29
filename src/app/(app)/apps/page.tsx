@@ -23,6 +23,7 @@ export default async function AppsPage() {
         <AppsManager
           serverUrl={serverUrl}
           username={data?.me.username ?? ""}
+          lockedUntil={data?.appLoginLockedUntil}
           passwords={data?.appPasswords ?? []}
           apiKeys={data?.apiKeys ?? []}
         />

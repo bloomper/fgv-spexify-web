@@ -441,6 +441,8 @@
     "connectText": "Ange serveradressen och ditt användarnamn i appen, och ett applösenord du skapar nedan.",
     "server": "Server",
     "username": "Användarnamn",
+    "locked": "Du är utelåst från apparna",
+    "lockedText": "Någon har försökt logga in med ditt användarnamn och fel lösenord för många gånger. Spärren upphör {until}. Rätta lösenordet i appen innan dess.",
     "copy": "Kopiera {what}",
     "copied": "Kopierat",
     "passwords": "Applösenord",

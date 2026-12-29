@@ -220,6 +220,8 @@ function resetState() {
     playQueue: null,
     playlists: [{ id: "pl-1", name: "Favoriter", entries: [`nd-${uuidOf(11)}`] }],
     appPasswords: [],
+    // When the lock-out of the listener's username in apps ends, or null
+    appLoginLockedUntil: null,
     apiKeys: [],
     users: [
       {
@@ -653,6 +655,7 @@ const resolvers = {
   }),
   Apps: (persona) => ({
     me: { username: persona.email, displayName: persona.name },
+    appLoginLockedUntil: state.appLoginLockedUntil,
     appPasswords: state.appPasswords,
     apiKeys: state.apiKeys,
     settings: state.settings,
@@ -1744,6 +1747,9 @@ async function handle(req, res, chunks) {
       res.writeHead(204).end();
     } else if (req.method === "POST" && path === "/__playQueue") {
       state.playQueue = JSON.parse(body).playQueue;
+      res.writeHead(204).end();
+    } else if (req.method === "POST" && path === "/__appLock") {
+      state.appLoginLockedUntil = JSON.parse(body).until;
       res.writeHead(204).end();
     } else if (req.method === "POST" && path === "/__plays") {
       Object.assign(state.plays, JSON.parse(body).plays);
